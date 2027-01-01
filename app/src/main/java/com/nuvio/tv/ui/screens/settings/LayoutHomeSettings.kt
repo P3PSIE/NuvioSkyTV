@@ -339,7 +339,9 @@ private fun LayoutCard(
             ) {
                 when (layout) {
                     HomeLayout.SKY_DIGITAL -> com.nuvio.tv.ui.sky.SkyDigitalLayoutPreview(
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(112.dp)
                     )
                     HomeLayout.CLASSIC -> ClassicLayoutPreview(
                         modifier = Modifier.fillMaxWidth(),
