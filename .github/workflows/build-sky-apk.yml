@@ -24,10 +24,7 @@ jobs:
 
       - name: Add swap space to prevent OOM
         run: |
-          sudo fallocate -l 6G /swapfile
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          sudo fallocate -l 4G /mnt/extra_swap && sudo chmod 600 /mnt/extra_swap && sudo mkswap /mnt/extra_swap && sudo swapon /mnt/extra_swap || true
           free -h
 
       - name: Build Nuvio Sky TV APK
