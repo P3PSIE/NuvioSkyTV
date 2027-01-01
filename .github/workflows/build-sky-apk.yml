@@ -69,17 +69,28 @@ jobs:
             :app:assembleFullDebug \
             -x lintVitalFullDebug -x lintVitalAnalyzeFullDebug -x lintVitalReportFullDebug --stacktrace
 
-      - name: Prepare APK artifact
+      - name: Prepare APK artifacts
         run: |
-          APK_NAME="NuvioSkyTV-${{ steps.ver.outputs.version }}-universal.apk"
-          cp app/build/outputs/apk/full/debug/app-full-debug.apk "$RUNNER_TEMP/$APK_NAME"
-          ls -lh "$RUNNER_TEMP/$APK_NAME"
+          VER="${{ steps.ver.outputs.version }}"
+          OUT_DIR="$RUNNER_TEMP/release-apks"
+          mkdir -p "$OUT_DIR"
+          ls -lh app/build/outputs/apk/full/debug/
+          for abi in arm64-v8a armeabi-v7a universal; do
+            SRC="app/build/outputs/apk/full/debug/app-full-${abi}-debug.apk"
+            if [ -f "$SRC" ]; then
+              cp "$SRC" "$OUT_DIR/NuvioSkyTV-${VER}-${abi}.apk"
+            fi
+          done
+          if [ -z "$(ls -A "$OUT_DIR")" ] && [ -f app/build/outputs/apk/full/debug/app-full-debug.apk ]; then
+            cp app/build/outputs/apk/full/debug/app-full-debug.apk "$OUT_DIR/NuvioSkyTV-${VER}-universal.apk"
+          fi
+          ls -lh "$OUT_DIR"
 
-      - name: Upload Nuvio Sky TV APK artifact
+      - name: Upload Nuvio Sky TV APK artifacts
         uses: actions/upload-artifact@v4
         with:
           name: NuvioSkyTV-${{ steps.ver.outputs.version }}
-          path: ${{ runner.temp }}/NuvioSkyTV-${{ steps.ver.outputs.version }}-universal.apk
+          path: ${{ runner.temp }}/release-apks/*.apk
           retention-days: 14
 
       - name: Publish GitHub Release for in-app OTA updater
@@ -87,12 +98,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v${{ steps.ver.outputs.version }}"
-          APK_PATH="${{ runner.temp }}/NuvioSkyTV-${{ steps.ver.outputs.version }}-universal.apk"
+          OUT_DIR="${{ runner.temp }}/release-apks"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK_PATH" --clobber
+            gh release upload "$TAG" "$OUT_DIR"/*.apk --clobber
           else
-            gh release create "$TAG" "$APK_PATH" \
+            gh release create "$TAG" "$OUT_DIR"/*.apk \
               --target sky-digital \
               --title "Nuvio Sky TV $TAG" \
-              --notes "Signed Nuvio Sky TV $TAG release with built-in OTA auto-updater (P3PSIE/NuvioSkyTV), authentic 90s-00s UK Sky Digital (nuy) UI, official Nuvio Cloud QR sign-in, and toggleable ambient Sky EPG music."
+              --notes "Signed Nuvio Sky TV $TAG release with built-in OTA auto-updater (P3PSIE/NuvioSkyTV), authentic 90s-00s UK Sky Digital (nuy) UI, fixed catalog loading & season/specials selection, Sky Digital loading screens (no red spinner), Sky-themed sub-menus, official Nuvio Cloud QR sign-in, and toggleable ambient Sky EPG music."
           fi
