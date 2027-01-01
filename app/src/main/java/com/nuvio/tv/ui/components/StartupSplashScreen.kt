@@ -37,6 +37,19 @@ fun StartupSplashScreen(
     brandWordmarkRes: Int? = null,
     modifier: Modifier = Modifier
 ) {
+    if (com.nuvio.tv.ui.sky.LocalSkyDigitalMode.current) {
+        com.nuvio.tv.ui.sky.SkyGradientBackground(modifier = modifier) {
+            Column(
+                modifier = Modifier.align(Alignment.Center),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(22.dp)
+            ) {
+                com.nuvio.tv.ui.sky.NuyLogo(fontSize = androidx.compose.ui.unit.TextUnit(58f, androidx.compose.ui.unit.TextUnitType.Sp))
+                com.nuvio.tv.ui.sky.SkyLoadingBox(label = "SEARCHING FOR LISTINGS...")
+            }
+        }
+        return
+    }
     val avatarColor = remember(profileColorHex) {
         profileColorHex?.let {
             runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull()

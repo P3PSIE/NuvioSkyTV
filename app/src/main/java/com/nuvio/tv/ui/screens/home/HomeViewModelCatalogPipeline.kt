@@ -328,7 +328,7 @@ internal suspend fun HomeViewModel.loadAllCatalogsPipeline(
         }
         if (generation != catalogLoadGeneration) return
         val currentHomeLayout = _uiState.value.homeLayout
-        val isGridLayout = currentHomeLayout == HomeLayout.GRID
+        val isGridLayout = currentHomeLayout == HomeLayout.GRID || currentHomeLayout == HomeLayout.SKY_DIGITAL
         val (eagerHomeCatalogs, lazyHomeCatalogs) = splitEagerHomeCatalogs(
             catalogsToLoad = catalogsToLoad,
             heroCatalogKeys = heroCatalogSet,

@@ -31,6 +31,15 @@ fun LoadingIndicator(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified
 ) {
+    if (com.nuvio.tv.ui.sky.LocalSkyDigitalMode.current) {
+        Box(
+            modifier = modifier,
+            contentAlignment = Alignment.Center
+        ) {
+            com.nuvio.tv.ui.sky.SkyLoadingBox(label = "SEARCHING FOR LISTINGS...")
+        }
+        return
+    }
     val brush = if (color == Color.Unspecified) NuvioTheme.palette.accentBrush() else SolidColor(color)
     val frame = rememberInfiniteTransition(label = "loading_indicator").animateFloat(
         initialValue = 0f,

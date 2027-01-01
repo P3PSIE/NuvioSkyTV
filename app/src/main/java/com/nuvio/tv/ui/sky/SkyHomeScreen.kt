@@ -60,7 +60,8 @@ private sealed class SkyMenuEntry(val key: String, val label: String) {
     data class CatalogEntry(
         val catalogKey: String,
         val title: String,
-        val catalogRow: CatalogRow
+        val catalogRow: CatalogRow?,
+        val lazyLoadKey: String? = null
     ) : SkyMenuEntry("cat_$catalogKey", title.uppercase())
 
     data class CollectionEntry(
@@ -80,7 +81,13 @@ fun SkyHomeScreen(
 ) {
     val navCallbacks = LocalSkyNavigation.current
 
+    // Ensure all lazy catalogs populate smoothly in the background for Sky Digital menu
+    LaunchedEffect(uiState.installedAddonsCount) {
+        viewModel.loadAllPendingLazyCatalogs()
+    }
+
     val menuEntries = remember(uiState.homeRows, uiState.catalogRows, uiState.continueWatchingItems, uiState.continueWatchingEnabled) {
+        val loadedByStable = uiState.catalogRows.associateBy { "${it.addonId}_${it.apiType}_${it.catalogId}" }
         buildList {
             if (uiState.continueWatchingEnabled) {
                 add(SkyMenuEntry.ContinueWatching)
@@ -103,7 +110,20 @@ fun SkyHomeScreen(
                         }
                     }
                     is HomeRow.PlaceholderCatalog -> {
-                        // Trigger load when present
+                        val key = "${row.addonId}_${row.apiType}_${row.catalogId}"
+                        if (seenKeys.add(key)) {
+                            val loaded = loadedByStable[key]
+                            val title = loaded?.let { formatSkyCatalogTitle(it, uiState.catalogTypeSuffixEnabled) }
+                                ?: row.displayTitle.ifBlank { row.catalogName }
+                            add(
+                                SkyMenuEntry.CatalogEntry(
+                                    catalogKey = key,
+                                    title = title,
+                                    catalogRow = loaded,
+                                    lazyLoadKey = row.catalogKey
+                                )
+                            )
+                        }
                     }
                 }
             }
@@ -174,23 +194,34 @@ fun SkyHomeScreen(
                     onOpenItem = onContinueWatchingClick,
                     onOpenDetails = onContinueWatchingDetails
                 )
-                is SkyMenuEntry.CatalogEntry -> SkyCatalogListGuide(
-                    title = activeEntry.title,
-                    catalogRow = activeEntry.catalogRow,
-                    isCatalogItemWatched = isCatalogItemWatched,
-                    onLoadMore = {
-                        viewModel.onEvent(
-                            HomeEvent.OnLoadMoreCatalog(
-                                catalogId = activeEntry.catalogRow.catalogId,
-                                addonId = activeEntry.catalogRow.addonId,
-                                type = activeEntry.catalogRow.apiType
-                            )
-                        )
-                    },
-                    onSelectItem = { item ->
-                        onNavigateToDetail(item.id, item.apiType, activeEntry.catalogRow.addonBaseUrl)
+                is SkyMenuEntry.CatalogEntry -> {
+                    LaunchedEffect(activeEntry.catalogKey, activeEntry.lazyLoadKey, activeEntry.catalogRow == null) {
+                        if (activeEntry.catalogRow == null) {
+                            activeEntry.lazyLoadKey?.let { viewModel.requestLazyCatalogLoad(it) }
+                            viewModel.loadAllPendingLazyCatalogs()
+                        }
                     }
-                )
+                    SkyCatalogListGuide(
+                        title = activeEntry.title,
+                        catalogRow = activeEntry.catalogRow,
+                        isCatalogItemWatched = isCatalogItemWatched,
+                        onLoadMore = {
+                            activeEntry.catalogRow?.let { row ->
+                                viewModel.onEvent(
+                                    HomeEvent.OnLoadMoreCatalog(
+                                        catalogId = row.catalogId,
+                                        addonId = row.addonId,
+                                        type = row.apiType
+                                    )
+                                )
+                            }
+                        },
+                        onSelectItem = { item ->
+                            val baseUrl = activeEntry.catalogRow?.addonBaseUrl ?: item.sourceAddonBaseUrl.orEmpty()
+                            onNavigateToDetail(item.id, item.apiType, baseUrl)
+                        }
+                    )
+                }
                 is SkyMenuEntry.CollectionEntry -> SkyCollectionFoldersGuide(
                     collection = activeEntry.collection,
                     onOpenFolder = { folder ->
@@ -338,26 +369,27 @@ private fun SkyHomeNumberedMenu(
 @Composable
 private fun SkyCatalogListGuide(
     title: String,
-    catalogRow: CatalogRow,
+    catalogRow: CatalogRow?,
     isCatalogItemWatched: (MetaPreview) -> Boolean,
     onLoadMore: () -> Unit,
     onSelectItem: (MetaPreview) -> Unit
 ) {
-    val items = catalogRow.items
-    var focusedIndex by remember(catalogRow.catalogId) { mutableIntStateOf(0) }
+    val items = catalogRow?.items.orEmpty()
+    val rowKey = catalogRow?.catalogId ?: title
+    var focusedIndex by remember(rowKey) { mutableIntStateOf(0) }
     val safeIndex = focusedIndex.coerceIn(0, (items.size - 1).coerceAtLeast(0))
     val focusedItem = items.getOrNull(safeIndex)
     val listState = rememberLazyListState()
-    val firstFocusRequester = remember(catalogRow.catalogId) { FocusRequester() }
+    val firstFocusRequester = remember(rowKey) { FocusRequester() }
 
-    LaunchedEffect(catalogRow.catalogId, items.isNotEmpty()) {
+    LaunchedEffect(rowKey, items.isNotEmpty()) {
         if (items.isNotEmpty()) {
             runCatching { firstFocusRequester.requestFocus() }
         }
     }
 
     LaunchedEffect(safeIndex, items.size) {
-        if (items.isNotEmpty() && safeIndex >= items.size - 6 && catalogRow.hasMore && !catalogRow.isLoading) {
+        if (catalogRow != null && items.isNotEmpty() && safeIndex >= items.size - 6 && catalogRow.hasMore && !catalogRow.isLoading) {
             onLoadMore()
         }
     }
@@ -400,12 +432,16 @@ private fun SkyCatalogListGuide(
                             .border(1.dp, SkyColors.PanelBlueBorder),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = if (catalogRow.isLoading) "LOADING GUIDE..." else "NO TITLES AVAILABLE",
-                            color = SkyColors.TextWhite,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                        if (catalogRow == null || catalogRow.isLoading) {
+                            SkyLoadingBox(label = "SEARCHING FOR LISTINGS...")
+                        } else {
+                            Text(
+                                text = "NO TITLES AVAILABLE",
+                                color = SkyColors.TextWhite,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 } else {
                     LazyColumn(

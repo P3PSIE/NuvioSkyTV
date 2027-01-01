@@ -117,6 +117,14 @@ fun FolderDetailScreen(
     onBack: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    if (com.nuvio.tv.ui.sky.LocalSkyDigitalMode.current) {
+        com.nuvio.tv.ui.sky.SkyFolderDetailScreen(
+            uiState = uiState,
+            onSelectTab = { idx -> viewModel.selectTab(idx) },
+            onNavigateToDetail = onNavigateToDetail
+        )
+        return
+    }
     val rowsFocusState by viewModel.rowsFocusState.collectAsStateWithLifecycle()
     val followLayoutFocusState by viewModel.followLayoutFocusState.collectAsStateWithLifecycle()
     val tabFocusStates by viewModel.tabFocusStates.collectAsStateWithLifecycle()

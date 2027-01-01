@@ -60,16 +60,39 @@ fun NuvioTheme(
     amoledSurfacesMode: Boolean = false,
     settingsUiStyle: SettingsUiStyle = SettingsUiStyle.CLASSIC,
     customThemeColors: CustomThemeColors = CustomThemeColors.Default,
+    skyDigitalMode: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val palette = androidx.compose.runtime.remember(appTheme, customThemeColors) {
-        ThemeColors.getColorPalette(appTheme, customThemeColors)
+    val palette = androidx.compose.runtime.remember(appTheme, customThemeColors, skyDigitalMode) {
+        if (skyDigitalMode) {
+            ThemeColorPalette(
+                secondary = Color(0xFFFFF04D),
+                secondaryVariant = Color(0xFF66CCFF),
+                onSecondary = Color(0xFF00105C),
+                onSecondaryVariant = Color(0xFF00105C),
+                accentGradient = listOf(Color(0xFFFFF04D), Color(0xFF66CCFF)),
+                focusRing = Color(0xFFFFF04D),
+                focusRingGradient = listOf(Color(0xFFFFF04D), Color(0xFFFFFFFF)),
+                focusBackground = Color(0xFF0024C8),
+                background = Color(0xFF005AD6),
+                backgroundElevated = Color(0xFF0014A8),
+                backgroundCard = Color(0xFF00129E),
+                surface = Color(0xFF0014A8),
+                surfaceVariant = Color(0xFF0020BE),
+                panel = Color(0xFF000E8C),
+                field = Color(0xFF000C7A),
+                menu = Color(0xFF000C8C),
+                modal = Color(0xFF0076E8)
+            )
+        } else {
+            ThemeColors.getColorPalette(appTheme, customThemeColors)
+        }
     }
     val focusRingStyle = createFocusRingStyle(palette)
     val colorScheme = NuvioColorScheme(
         palette = palette,
-        amoledMode = amoledMode,
-        amoledSurfacesMode = amoledSurfacesMode
+        amoledMode = if (skyDigitalMode) false else amoledMode,
+        amoledSurfacesMode = if (skyDigitalMode) false else amoledSurfacesMode
     )
     val typography = buildNuvioTypography(getFontFamily(appFont))
     val textStyles = buildNuvioTextStyles(typography)

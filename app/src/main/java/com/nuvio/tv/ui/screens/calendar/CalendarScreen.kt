@@ -56,6 +56,13 @@ fun CalendarScreen(
     onEpisodeClick: (NextUpInfo) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    if (com.nuvio.tv.ui.sky.LocalSkyDigitalMode.current) {
+        com.nuvio.tv.ui.sky.SkyTvGuideScreen(
+            uiState = uiState,
+            onEpisodeClick = onEpisodeClick
+        )
+        return
+    }
     val viewMode by viewModel.viewMode.collectAsStateWithLifecycle()
     var autoFocusPending by remember { mutableStateOf(true) }
     val switcherRequester = remember { FocusRequester() }

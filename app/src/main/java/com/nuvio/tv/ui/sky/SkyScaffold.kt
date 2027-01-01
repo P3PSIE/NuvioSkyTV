@@ -114,12 +114,31 @@ fun SkyDigitalRootScaffold(
         Screen.Settings.route -> SkyTab.SETTINGS
         else -> null
     }
-    val showExternalSkyChrome = activeExternalTab != null || currentRoute == Screen.Library.route
+    val skySubScreenTitle = when {
+        currentRoute == Screen.Library.route -> "SAVED LIBRARY"
+        currentRoute == Screen.AddonManager.route -> "SETTINGS · ADDONS"
+        currentRoute == Screen.CatalogOrder.route -> "SETTINGS · CATALOG ORDER"
+        currentRoute == Screen.LayoutSettings.route -> "SETTINGS · LAYOUT"
+        currentRoute == Screen.ThemeSettings.route -> "SETTINGS · APPEARANCE"
+        currentRoute == Screen.PlaybackSettings.route -> "SETTINGS · PLAYBACK"
+        currentRoute == Screen.Tracking.route -> "SETTINGS · TRACKING"
+        currentRoute == Screen.TmdbSettings.route -> "SETTINGS · TMDB"
+        currentRoute == Screen.Account.route -> "SETTINGS · ACCOUNT"
+        currentRoute == Screen.ManageProfiles.route -> "SETTINGS · PROFILES"
+        currentRoute == Screen.Collections.route -> "SETTINGS · COLLECTIONS"
+        currentRoute == Screen.About.route -> "SETTINGS · ABOUT & UPDATES"
+        currentRoute == Screen.Plugins.route -> "SETTINGS · PLUGINS"
+        currentRoute?.startsWith("collection_editor") == true -> "SETTINGS · COLLECTION EDITOR"
+        currentRoute?.startsWith("auth_") == true || currentRoute?.startsWith("sync_code_") == true -> "NUVIO ACCOUNT SIGN IN"
+        else -> null
+    }
+    val showExternalSkyChrome = activeExternalTab != null || skySubScreenTitle != null
+    val isRootExternalTab = activeExternalTab != null || currentRoute == Screen.Library.route
 
     BackHandler(enabled = currentRoute == Screen.Home.route) {
         onExitApp()
     }
-    BackHandler(enabled = showExternalSkyChrome) {
+    BackHandler(enabled = isRootExternalTab) {
         navigateRoot(Screen.Home.route)
     }
 
@@ -130,8 +149,8 @@ fun SkyDigitalRootScaffold(
         if (showExternalSkyChrome) {
             SkyGradientBackground {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    if (currentRoute == Screen.Library.route) {
-                        SkyTopHeaderBar(sectionTitle = "SAVED LIBRARY", showClock = true)
+                    if (skySubScreenTitle != null) {
+                        SkyTopHeaderBar(sectionTitle = skySubScreenTitle, showClock = true)
                     } else {
                         SkyTopHeaderBar(activeTab = activeExternalTab)
                     }

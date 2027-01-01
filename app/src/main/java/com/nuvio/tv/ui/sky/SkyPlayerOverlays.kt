@@ -291,12 +291,11 @@ fun SkyPlayerOsdBanner(
                         playBtnFocused = it.isFocused
                         if (it.isFocused) onResetHideTimer()
                     }
-                    .focusable()
                     .clickable(onClick = {
                         onResetHideTimer()
                         onPlayPause()
                     })
-                    .onKeyEvent { event ->
+                    .onPreviewKeyEvent { event ->
                         if (event.type == KeyEventType.KeyDown) {
                             when (event.nativeKeyEvent.keyCode) {
                                 KeyEvent.KEYCODE_DPAD_RIGHT -> {
@@ -307,12 +306,6 @@ fun SkyPlayerOsdBanner(
                                 KeyEvent.KEYCODE_DPAD_LEFT -> {
                                     onResetHideTimer()
                                     onSeekBackward()
-                                    true
-                                }
-                                KeyEvent.KEYCODE_DPAD_CENTER,
-                                KeyEvent.KEYCODE_ENTER -> {
-                                    onResetHideTimer()
-                                    onPlayPause()
                                     true
                                 }
                                 else -> false
@@ -450,19 +443,7 @@ private fun SkyOsdColorActionButton(
                 focused = it.isFocused
                 if (it.isFocused) onFocused()
             }
-            .focusable()
             .clickable(onClick = onClick)
-            .onKeyEvent { event ->
-                if (event.type == KeyEventType.KeyUp &&
-                    (event.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
-                        event.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ENTER)
-                ) {
-                    onClick()
-                    true
-                } else {
-                    false
-                }
-            }
             .background(if (focused) SkyColors.FocusYellow else Color.Transparent, RoundedCornerShape(2.dp))
             .padding(horizontal = 7.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,

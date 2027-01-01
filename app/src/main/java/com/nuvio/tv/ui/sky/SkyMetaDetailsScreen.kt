@@ -572,19 +572,7 @@ private fun SkySeasonTab(
     Box(
         modifier = Modifier
             .onFocusChanged { focused = it.isFocused }
-            .focusable()
             .clickable(onClick = onClick)
-            .onKeyEvent { event ->
-                if (event.type == KeyEventType.KeyUp &&
-                    (event.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
-                        event.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ENTER)
-                ) {
-                    onClick()
-                    true
-                } else {
-                    false
-                }
-            }
             .background(
                 when {
                     focused -> SkyColors.FocusYellow
@@ -593,15 +581,23 @@ private fun SkySeasonTab(
                 }
             )
             .border(
-                width = 1.dp,
-                color = if (focused) Color.White else SkyColors.PanelBlueBorder.copy(alpha = 0.8f)
+                width = if (focused || selected) 1.5.dp else 1.dp,
+                color = when {
+                    focused -> Color.White
+                    selected -> SkyColors.FocusYellow
+                    else -> SkyColors.PanelBlueBorder.copy(alpha = 0.8f)
+                }
             )
-            .padding(horizontal = 14.dp, vertical = 5.dp)
+            .padding(horizontal = 14.dp, vertical = 6.dp)
     ) {
         Text(
             text = label,
-            color = if (focused) SkyColors.FocusTextNavy else SkyColors.TextWhite,
-            fontSize = 11.5.sp,
+            color = when {
+                focused -> SkyColors.FocusTextNavy
+                selected -> SkyColors.FocusYellow
+                else -> SkyColors.TextWhite
+            },
+            fontSize = 12.sp,
             fontWeight = FontWeight.ExtraBold,
             letterSpacing = 0.6.sp
         )

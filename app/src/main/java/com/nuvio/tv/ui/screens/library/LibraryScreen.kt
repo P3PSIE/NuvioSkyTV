@@ -158,6 +158,13 @@ fun LibraryScreen(
     onCloudPlaybackResolved: (CloudLibraryPlaybackInfo) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    if (com.nuvio.tv.ui.sky.LocalSkyDigitalMode.current) {
+        com.nuvio.tv.ui.sky.SkyLibraryScreen(
+            uiState = uiState,
+            onNavigateToDetail = onNavigateToDetail
+        )
+        return
+    }
     val watchedMovieIds by viewModel.watchedMovieIds.collectAsState()
     val watchedSeriesIds by viewModel.watchedSeriesIds.collectAsState()
     val activityContext = LocalContext.current

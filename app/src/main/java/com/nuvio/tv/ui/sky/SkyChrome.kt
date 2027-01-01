@@ -1,5 +1,11 @@
 package com.nuvio.tv.ui.sky
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -240,19 +246,7 @@ private fun SkyTopNavTab(
     Column(
         modifier = Modifier
             .onFocusChanged { focused = it.isFocused }
-            .focusable()
             .clickable(onClick = onClick)
-            .onKeyEvent { event ->
-                if (event.type == KeyEventType.KeyUp &&
-                    (event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER ||
-                        event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_ENTER)
-                ) {
-                    onClick()
-                    true
-                } else {
-                    false
-                }
-            }
             .background(
                 color = if (focused) SkyColors.FocusYellow else Color.Transparent,
                 shape = RoundedCornerShape(2.dp)
@@ -434,19 +428,7 @@ fun SkyMenuRow(
             isFocused = state.isFocused
             if (state.isFocused) onFocused()
         }
-        .focusable()
         .clickable(onClick = onClick)
-        .onKeyEvent { event ->
-            if (event.type == KeyEventType.KeyUp &&
-                (event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER ||
-                    event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_ENTER)
-            ) {
-                onClick()
-                true
-            } else {
-                false
-            }
-        }
         .background(
             if (isFocused) {
                 Brush.verticalGradient(listOf(SkyColors.FocusYellowTop, SkyColors.FocusYellow))
@@ -536,19 +518,7 @@ fun SkyActionPill(
         modifier = modifier
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged { focused = it.isFocused }
-            .focusable()
             .clickable(onClick = onClick)
-            .onKeyEvent { event ->
-                if (event.type == KeyEventType.KeyUp &&
-                    (event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER ||
-                        event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_ENTER)
-                ) {
-                    onClick()
-                    true
-                } else {
-                    false
-                }
-            }
             .background(
                 when {
                     focused -> SkyColors.FocusYellow
@@ -648,5 +618,60 @@ fun SkyDigitalLayoutPreview(
                 .height(10.dp)
                 .background(SkyColors.HeaderBlue)
         )
+    }
+}
+
+/**
+ * Classic 90s-00s Sky Digital loading box replacing Nuvio's red spinner everywhere.
+ */
+@Composable
+fun SkyLoadingBox(
+    label: String = "PLEASE WAIT...",
+    modifier: Modifier = Modifier
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "skyLoader")
+    val sweep by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = 1200,
+                easing = LinearEasing
+            ),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "skyLoaderSweep"
+    )
+
+    Column(
+        modifier = modifier
+            .width(340.dp)
+            .background(SkyColors.PanelBlue)
+            .border(1.5.dp, Color.White)
+            .padding(horizontal = 22.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = label.uppercase(),
+            color = SkyColors.TextWhite,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = 0.9.sp
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .background(SkyColors.HeaderBlueDark)
+                .border(1.dp, SkyColors.PanelBlueBorder)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(0.22f + 0.78f * sweep)
+                    .background(SkyColors.FocusYellow)
+            )
+        }
     }
 }

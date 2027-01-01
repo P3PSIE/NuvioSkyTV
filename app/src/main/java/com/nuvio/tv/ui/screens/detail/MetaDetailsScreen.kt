@@ -753,6 +753,18 @@ fun MetaDetailsScreen(
             }
     ) {
         when {
+            com.nuvio.tv.ui.sky.LocalSkyDigitalMode.current && uiState.meta == null -> {
+                com.nuvio.tv.ui.sky.SkyMetaDetailsScreen(
+                    uiState = uiState,
+                    onEvent = viewModel::onEvent,
+                    onPlayPrimary = {},
+                    onPlayPrimaryManually = {},
+                    onPlayEpisode = {},
+                    onPlayEpisodeManually = {},
+                    onPlayRandomEpisode = {},
+                    onNavigateToDetail = onNavigateToDetail
+                )
+            }
             uiState.isLoading || (trailerGrowing && uiState.meta != null) -> {
                 val loadingTrailerUrl = uiState.trailerUrl?.takeIf {
                     uiState.isTrailerPlaying || uiState.isBackgroundTrailerPlaying
