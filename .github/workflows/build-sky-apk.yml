@@ -1,0 +1,40 @@
+name: Build Nuvio Sky TV APK
+
+on:
+  push:
+    branches: [sky-digital]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build Universal Sky TV APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Build Nuvio Sky TV APK
+        run: |
+          printf 'TRAKT_CLIENT_ID=ci-test\nTRAKT_CLIENT_SECRET=ci-test\n' > local.properties
+          ./gradlew -PprCi=true :app:assembleFullDebug --stacktrace
+
+      - name: Prepare APK artifact
+        run: |
+          cp app/build/outputs/apk/full/debug/app-full-debug.apk "$RUNNER_TEMP/NuvioSkyTV-1.2.0-sky.apk"
+          ls -lh "$RUNNER_TEMP/NuvioSkyTV-1.2.0-sky.apk"
+
+      - name: Upload Nuvio Sky TV APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NuvioSkyTV-1.2.0-sky
+          path: ${{ runner.temp }}/NuvioSkyTV-1.2.0-sky.apk
+          retention-days: 14
