@@ -25,7 +25,10 @@ jobs:
       - name: Build Nuvio Sky TV APK
         run: |
           printf 'TRAKT_CLIENT_ID=ci-test\nTRAKT_CLIENT_SECRET=ci-test\n' > local.properties
-          ./gradlew -PprCi=true :app:assembleFullDebug --stacktrace
+          ./gradlew -PprCi=true \
+            -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
+            --no-daemon --max-workers=2 \
+            :app:assembleFullDebug --stacktrace
 
       - name: Prepare APK artifact
         run: |
