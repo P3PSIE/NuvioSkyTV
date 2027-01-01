@@ -24,7 +24,20 @@ jobs:
 
       - name: Build Nuvio Sky TV APK
         run: |
-          printf 'TRAKT_CLIENT_ID=ci-test\nTRAKT_CLIENT_SECRET=ci-test\n' > local.properties
+          cat <<'EOF' > local.properties
+          NUVIO_SUPABASE_URL=https://api.nuvio.tv
+          NUVIO_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzgxNTIxMzQ2LCJleHAiOjE5MzkyMDEzNDZ9.tmQaj682pwzehpqlgCDMnySOqiUvpgRbrE43T4VJpDI
+          AVATAR_PUBLIC_BASE_URL=https://api.nuvio.tv/storage/v1/object/public/avatars
+          TV_LOGIN_WEB_BASE_URL=https://nuvio.tv/tv-login
+          DEVICE_LOGIN_WEB_BASE_URL=https://nuvio.tv/link
+          PARENTAL_GUIDE_API_URL=https://api.tiffara.com/
+          INTRODB_API_URL=https://api.introdb.app/
+          SUPPORTERS_API_BASE_URL=https://nuvio.tv/
+          SUPPORT_URL=https://nuvio.tv/support
+          PLAYBACK_REPORTS_BASE_URL=https://nuvio.tv/
+          TRAKT_CLIENT_ID=ci-test
+          TRAKT_CLIENT_SECRET=ci-test
+          EOF
           ./gradlew -PprCi=true \
             -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
             --no-daemon --max-workers=2 \
@@ -32,12 +45,12 @@ jobs:
 
       - name: Prepare APK artifact
         run: |
-          cp app/build/outputs/apk/full/debug/app-full-debug.apk "$RUNNER_TEMP/NuvioSkyTV-1.2.0-sky.apk"
-          ls -lh "$RUNNER_TEMP/NuvioSkyTV-1.2.0-sky.apk"
+          cp app/build/outputs/apk/full/debug/app-full-debug.apk "$RUNNER_TEMP/NuvioSkyTV-1.2.1-sky.apk"
+          ls -lh "$RUNNER_TEMP/NuvioSkyTV-1.2.1-sky.apk"
 
       - name: Upload Nuvio Sky TV APK
         uses: actions/upload-artifact@v4
         with:
-          name: NuvioSkyTV-1.2.0-sky
-          path: ${{ runner.temp }}/NuvioSkyTV-1.2.0-sky.apk
+          name: NuvioSkyTV-1.2.1-sky
+          path: ${{ runner.temp }}/NuvioSkyTV-1.2.1-sky.apk
           retention-days: 14
