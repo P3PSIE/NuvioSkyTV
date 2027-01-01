@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
-    name: Build Universal Sky TV APK
+    name: Build & Publish Nuvio Sky TV APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -27,7 +27,26 @@ jobs:
           sudo fallocate -l 4G /mnt/extra_swap && sudo chmod 600 /mnt/extra_swap && sudo mkswap /mnt/extra_swap && sudo swapon /mnt/extra_swap || true
           free -h
 
-      - name: Build Nuvio Sky TV APK
+      - name: Decode persistent signing keystore
+        env:
+          NUVIO_RELEASE_KEYSTORE_B64: ${{ secrets.NUVIO_RELEASE_KEYSTORE_B64 }}
+        run: |
+          echo "$NUVIO_RELEASE_KEYSTORE_B64" | base64 -d > nuviosky-release.p12
+          ls -lh nuviosky-release.p12
+
+      - name: Extract versionName
+        id: ver
+        run: |
+          VER=$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "Detected version: $VER"
+
+      - name: Build signed Nuvio Sky TV APK
+        env:
+          NUVIO_RELEASE_STORE_FILE: ${{ github.workspace }}/nuviosky-release.p12
+          NUVIO_RELEASE_KEY_ALIAS: ${{ secrets.NUVIO_RELEASE_KEY_ALIAS }}
+          NUVIO_RELEASE_KEY_PASSWORD: ${{ secrets.NUVIO_RELEASE_KEY_PASSWORD }}
+          NUVIO_RELEASE_STORE_PASSWORD: ${{ secrets.NUVIO_RELEASE_STORE_PASSWORD }}
         run: |
           cat <<'EOF' > local.properties
           NUVIO_SUPABASE_URL=https://api.nuvio.tv
@@ -43,7 +62,7 @@ jobs:
           TRAKT_CLIENT_ID=ci-test
           TRAKT_CLIENT_SECRET=ci-test
           EOF
-          ./gradlew -PprCi=true \
+          ./gradlew \
             -Dorg.gradle.jvmargs="-Xmx3584m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
             -Dkotlin.daemon.jvmargs="-Xmx2048m" \
             --no-daemon --max-workers=2 \
@@ -52,12 +71,28 @@ jobs:
 
       - name: Prepare APK artifact
         run: |
-          cp app/build/outputs/apk/full/debug/app-full-debug.apk "$RUNNER_TEMP/NuvioSkyTV-1.2.1-sky.apk"
-          ls -lh "$RUNNER_TEMP/NuvioSkyTV-1.2.1-sky.apk"
+          APK_NAME="NuvioSkyTV-${{ steps.ver.outputs.version }}-universal.apk"
+          cp app/build/outputs/apk/full/debug/app-full-debug.apk "$RUNNER_TEMP/$APK_NAME"
+          ls -lh "$RUNNER_TEMP/$APK_NAME"
 
-      - name: Upload Nuvio Sky TV APK
+      - name: Upload Nuvio Sky TV APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NuvioSkyTV-1.2.1-sky
-          path: ${{ runner.temp }}/NuvioSkyTV-1.2.1-sky.apk
+          name: NuvioSkyTV-${{ steps.ver.outputs.version }}
+          path: ${{ runner.temp }}/NuvioSkyTV-${{ steps.ver.outputs.version }}-universal.apk
           retention-days: 14
+
+      - name: Publish GitHub Release for in-app OTA updater
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${{ steps.ver.outputs.version }}"
+          APK_PATH="${{ runner.temp }}/NuvioSkyTV-${{ steps.ver.outputs.version }}-universal.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_PATH" --clobber
+          else
+            gh release create "$TAG" "$APK_PATH" \
+              --target sky-digital \
+              --title "Nuvio Sky TV $TAG" \
+              --notes "Signed Nuvio Sky TV $TAG release with built-in OTA auto-updater (P3PSIE/NuvioSkyTV), authentic 90s-00s UK Sky Digital (nuy) UI, official Nuvio Cloud QR sign-in, and toggleable ambient Sky EPG music."
+          fi
