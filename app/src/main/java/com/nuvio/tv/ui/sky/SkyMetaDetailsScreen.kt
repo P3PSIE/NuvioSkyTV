@@ -31,9 +31,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -44,6 +46,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.ExperimentalTvMaterial3Api
+import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -162,7 +167,26 @@ fun SkyMetaDetailsScreen(
         focusedEpisodeIndex.coerceIn(0, (uiState.episodesForSeason.size - 1).coerceAtLeast(0))
     )
 
+    val orderedSeasons = remember(uiState.seasons) {
+        val regular = uiState.seasons.filter { it > 0 }.sorted()
+        val specials = uiState.seasons.filter { it == 0 }
+        regular + specials
+    }
+
+    fun stepSeason(delta: Int) {
+        if (orderedSeasons.size <= 1) return
+        val currentIdx = orderedSeasons.indexOf(uiState.selectedSeason).coerceAtLeast(0)
+        val nextIdx = (currentIdx + delta + orderedSeasons.size) % orderedSeasons.size
+        val nextSeason = orderedSeasons[nextIdx]
+        if (nextSeason != uiState.selectedSeason) {
+            focusedEpisodeIndex = 0
+            onEvent(MetaDetailsEvent.OnSeasonSelected(nextSeason))
+        }
+    }
+
     val playFocusRequester = remember(meta.id) { FocusRequester() }
+    val activeSeasonTabFocusRequester = remember(meta.id) { FocusRequester() }
+    val firstEpisodeFocusRequester = remember(meta.id, uiState.selectedSeason) { FocusRequester() }
     LaunchedEffect(meta.id) {
         runCatching { playFocusRequester.requestFocus() }
     }
@@ -197,12 +221,20 @@ fun SkyMetaDetailsScreen(
                 }
                 KeyEvent.KEYCODE_CHANNEL_UP,
                 KeyEvent.KEYCODE_PAGE_UP -> {
-                    navCallbacks.onOpenLibrary()
+                    if (isSeries && orderedSeasons.size > 1) {
+                        stepSeason(+1)
+                    } else {
+                        navCallbacks.onOpenLibrary()
+                    }
                     true
                 }
                 KeyEvent.KEYCODE_CHANNEL_DOWN,
                 KeyEvent.KEYCODE_PAGE_DOWN -> {
-                    navCallbacks.onOpenSearch()
+                    if (isSeries && orderedSeasons.size > 1) {
+                        stepSeason(-1)
+                    } else {
+                        navCallbacks.onOpenSearch()
+                    }
                     true
                 }
                 else -> false
@@ -231,12 +263,31 @@ fun SkyMetaDetailsScreen(
                         label = playButtonLabel,
                         selected = true,
                         onClick = onPlayPrimary,
-                        focusRequester = playFocusRequester
+                        focusRequester = playFocusRequester,
+                        modifier = if (isSeries && orderedSeasons.isNotEmpty()) {
+                            Modifier.focusProperties { down = activeSeasonTabFocusRequester }
+                        } else {
+                            Modifier
+                        }
                     )
                     SkyActionPill(
                         label = "OPTIONS",
-                        onClick = { showOptionsDialog = true }
+                        onClick = { showOptionsDialog = true },
+                        modifier = if (isSeries && orderedSeasons.isNotEmpty()) {
+                            Modifier.focusProperties { down = activeSeasonTabFocusRequester }
+                        } else {
+                            Modifier
+                        }
                     )
+                    if (isSeries && orderedSeasons.size > 1) {
+                        Text(
+                            text = "▼ SEASONS  ·  CH+/CH- TO SWITCH",
+                            color = SkyColors.FocusTextNavy.copy(alpha = 0.85f),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
+                    }
                     if (uiState.isInLibrary) {
                         Text(
                             text = "★ IN MY LIST",
@@ -249,16 +300,21 @@ fun SkyMetaDetailsScreen(
                 }
 
                 // Lower split Sky blue box (Series seasons+episodes OR Movie details/related)
-                if (isSeries && uiState.seasons.isNotEmpty()) {
+                if (isSeries && orderedSeasons.isNotEmpty()) {
                     SkySeriesSeasonsAndEpisodesPanel(
-                        seasons = uiState.seasons,
+                        orderedSeasons = orderedSeasons,
                         selectedSeason = uiState.selectedSeason,
                         episodes = uiState.episodesForSeason,
                         watchedEpisodes = uiState.watchedEpisodes,
                         focusedEpisode = focusedEpisode,
+                        playFocusRequester = playFocusRequester,
+                        activeSeasonTabFocusRequester = activeSeasonTabFocusRequester,
+                        firstEpisodeFocusRequester = firstEpisodeFocusRequester,
                         onSelectSeason = { season ->
-                            focusedEpisodeIndex = 0
-                            onEvent(MetaDetailsEvent.OnSeasonSelected(season))
+                            if (season != uiState.selectedSeason) {
+                                focusedEpisodeIndex = 0
+                                onEvent(MetaDetailsEvent.OnSeasonSelected(season))
+                            }
                         },
                         onFocusEpisode = { idx -> focusedEpisodeIndex = idx },
                         onClickEpisode = onPlayEpisode,
@@ -438,34 +494,53 @@ private fun SkyDetailTopSynopsisRow(meta: Meta) {
 
 @Composable
 private fun SkySeriesSeasonsAndEpisodesPanel(
-    seasons: List<Int>,
+    orderedSeasons: List<Int>,
     selectedSeason: Int,
     episodes: List<Video>,
     watchedEpisodes: Set<Pair<Int, Int>>,
     focusedEpisode: Video?,
+    playFocusRequester: FocusRequester,
+    activeSeasonTabFocusRequester: FocusRequester,
+    firstEpisodeFocusRequester: FocusRequester,
     onSelectSeason: (Int) -> Unit,
     onFocusEpisode: (Int) -> Unit,
     onClickEpisode: (Video) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val orderedSeasons = remember(seasons) {
-        val regular = seasons.filter { it > 0 }.sorted()
-        val specials = seasons.filter { it == 0 }
-        regular + specials
-    }
-
     Column(modifier = modifier) {
         // Attached classic Sky tab strip: SERIES 1 | SERIES 2 | SPECIALS
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.fillMaxWidth()
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 2.dp)
         ) {
             items(orderedSeasons, key = { it }) { season ->
                 val tabLabel = if (season == 0) "SPECIALS" else "SERIES $season"
+                val isSelected = season == selectedSeason
                 SkySeasonTab(
                     label = tabLabel,
-                    selected = season == selectedSeason,
-                    onClick = { onSelectSeason(season) }
+                    selected = isSelected,
+                    onFocused = {
+                        // Moving Left/Right across season tabs immediately switches seasons!
+                        if (!isSelected) onSelectSeason(season)
+                    },
+                    onClick = {
+                        onSelectSeason(season)
+                        if (episodes.isNotEmpty()) {
+                            runCatching { firstEpisodeFocusRequester.requestFocus() }
+                        }
+                    },
+                    modifier = Modifier
+                        .then(
+                            if (isSelected) Modifier.focusRequester(activeSeasonTabFocusRequester) else Modifier
+                        )
+                        .focusProperties {
+                            up = playFocusRequester
+                            if (episodes.isNotEmpty()) {
+                                down = firstEpisodeFocusRequester
+                            }
+                        }
                 )
             }
         }
@@ -501,7 +576,13 @@ private fun SkySeriesSeasonsAndEpisodesPanel(
                         isActiveMark = isWatched,
                         onClick = { onClickEpisode(episode) },
                         onFocused = { onFocusEpisode(index) },
-                        rowHeight = 30.dp
+                        focusRequester = if (index == 0) firstEpisodeFocusRequester else null,
+                        rowHeight = 30.dp,
+                        modifier = if (index == 0) {
+                            Modifier.focusProperties { up = activeSeasonTabFocusRequester }
+                        } else {
+                            Modifier
+                        }
                     )
                 }
             }
@@ -561,25 +642,34 @@ private fun SkySeriesSeasonsAndEpisodesPanel(
     }
 }
 
+@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun SkySeasonTab(
     label: String,
     selected: Boolean,
-    onClick: () -> Unit
+    onFocused: () -> Unit = {},
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var focused by remember { mutableStateOf(false) }
 
-    Box(
-        modifier = Modifier
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick)
-            .background(
-                when {
-                    focused -> SkyColors.FocusYellow
-                    selected -> SkyColors.PanelBlue
-                    else -> SkyColors.HeaderBlue
-                }
-            )
+    Surface(
+        onClick = onClick,
+        shape = ClickableSurfaceDefaults.shape(shape = RectangleShape),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = if (selected) SkyColors.PanelBlue else SkyColors.HeaderBlue,
+            focusedContainerColor = SkyColors.FocusYellow,
+            pressedContainerColor = SkyColors.FocusYellow,
+            contentColor = if (selected) SkyColors.FocusYellow else SkyColors.TextWhite,
+            focusedContentColor = SkyColors.FocusTextNavy,
+            pressedContentColor = SkyColors.FocusTextNavy
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.0f, pressedScale = 1.0f),
+        modifier = modifier
+            .onFocusChanged { state ->
+                focused = state.isFocused
+                if (state.isFocused) onFocused()
+            }
             .border(
                 width = if (focused || selected) 1.5.dp else 1.dp,
                 color = when {
@@ -588,7 +678,6 @@ private fun SkySeasonTab(
                     else -> SkyColors.PanelBlueBorder.copy(alpha = 0.8f)
                 }
             )
-            .padding(horizontal = 14.dp, vertical = 6.dp)
     ) {
         Text(
             text = label,
@@ -599,7 +688,8 @@ private fun SkySeasonTab(
             },
             fontSize = 12.sp,
             fontWeight = FontWeight.ExtraBold,
-            letterSpacing = 0.6.sp
+            letterSpacing = 0.6.sp,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp)
         )
     }
 }

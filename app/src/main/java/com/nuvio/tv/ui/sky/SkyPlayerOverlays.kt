@@ -43,9 +43,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -56,6 +58,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.ExperimentalTvMaterial3Api
+import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -245,6 +250,7 @@ fun SkyPlayerOsdBanner(
     }
 
     val hasEpisodes = uiState.currentSeason != null || uiState.episodes.isNotEmpty() || uiState.episodesAll.isNotEmpty()
+    val firstOsdActionFocusRequester = remember { FocusRequester() }
 
     Box(
         modifier = modifier
@@ -287,6 +293,9 @@ fun SkyPlayerOsdBanner(
                     .width(72.dp)
                     .height(90.dp)
                     .focusRequester(playPauseFocusRequester)
+                    .focusProperties {
+                        down = firstOsdActionFocusRequester
+                    }
                     .onFocusChanged {
                         playBtnFocused = it.isFocused
                         if (it.isFocused) onResetHideTimer()
@@ -402,25 +411,31 @@ fun SkyPlayerOsdBanner(
                         dotColor = SkyColors.RemoteRed,
                         label = "Subtitles",
                         onFocused = onResetHideTimer,
-                        onClick = onShowSubtitles
+                        onClick = onShowSubtitles,
+                        modifier = Modifier
+                            .focusRequester(firstOsdActionFocusRequester)
+                            .focusProperties { up = playPauseFocusRequester }
                     )
                     SkyOsdColorActionButton(
                         dotColor = SkyColors.RemoteGreen,
                         label = "Audio",
                         onFocused = onResetHideTimer,
-                        onClick = onShowAudio
+                        onClick = onShowAudio,
+                        modifier = Modifier.focusProperties { up = playPauseFocusRequester }
                     )
                     SkyOsdColorActionButton(
                         dotColor = SkyColors.RemoteYellow,
                         label = "Sources",
                         onFocused = onResetHideTimer,
-                        onClick = onShowSources
+                        onClick = onShowSources,
+                        modifier = Modifier.focusProperties { up = playPauseFocusRequester }
                     )
                     SkyOsdColorActionButton(
                         dotColor = SkyColors.RemoteBlue,
                         label = if (hasEpisodes) "Episodes" else "Info",
                         onFocused = onResetHideTimer,
-                        onClick = if (hasEpisodes) onShowEpisodes else onShowStreamInfo
+                        onClick = if (hasEpisodes) onShowEpisodes else onShowStreamInfo,
+                        modifier = Modifier.focusProperties { up = playPauseFocusRequester }
                     )
                 }
             }
@@ -428,40 +443,53 @@ fun SkyPlayerOsdBanner(
     }
 }
 
+@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun SkyOsdColorActionButton(
     dotColor: Color,
     label: String,
     onFocused: () -> Unit,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var focused by remember { mutableStateOf(false) }
 
-    Row(
-        modifier = Modifier
-            .onFocusChanged {
-                focused = it.isFocused
-                if (it.isFocused) onFocused()
-            }
-            .clickable(onClick = onClick)
-            .background(if (focused) SkyColors.FocusYellow else Color.Transparent, RoundedCornerShape(2.dp))
-            .padding(horizontal = 7.dp, vertical = 3.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    Surface(
+        onClick = onClick,
+        shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(2.dp)),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = Color.Transparent,
+            focusedContainerColor = SkyColors.FocusYellow,
+            pressedContainerColor = SkyColors.FocusYellow,
+            contentColor = SkyColors.TextWhite,
+            focusedContentColor = SkyColors.FocusTextNavy,
+            pressedContentColor = SkyColors.FocusTextNavy
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.0f, pressedScale = 1.0f),
+        modifier = modifier.onFocusChanged {
+            focused = it.isFocused
+            if (it.isFocused) onFocused()
+        }
     ) {
-        Box(
-            modifier = Modifier
-                .size(10.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(dotColor)
-                .border(0.5.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(2.dp))
-        )
-        Text(
-            text = label,
-            color = if (focused) SkyColors.FocusTextNavy else SkyColors.TextWhite,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold
-        )
+        Row(
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(10.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(dotColor)
+                    .border(0.5.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(2.dp))
+            )
+            Text(
+                text = label,
+                color = if (focused) SkyColors.FocusTextNavy else SkyColors.TextWhite,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
     }
 }
 

@@ -39,6 +39,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
@@ -48,6 +49,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.ExperimentalTvMaterial3Api
+import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
@@ -235,6 +239,7 @@ fun SkyTopHeaderBar(
     }
 }
 
+@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun SkyTopNavTab(
     label: String,
@@ -243,37 +248,45 @@ private fun SkyTopNavTab(
 ) {
     var focused by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick)
-            .background(
-                color = if (focused) SkyColors.FocusYellow else Color.Transparent,
-                shape = RoundedCornerShape(2.dp)
-            )
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+    Surface(
+        onClick = onClick,
+        shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(2.dp)),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = Color.Transparent,
+            focusedContainerColor = SkyColors.FocusYellow,
+            pressedContainerColor = SkyColors.FocusYellow,
+            contentColor = if (selected) SkyColors.TextWhite else SkyColors.TextSoft,
+            focusedContentColor = SkyColors.FocusTextNavy,
+            pressedContentColor = SkyColors.FocusTextNavy
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.0f, pressedScale = 1.0f),
+        modifier = Modifier.onFocusChanged { focused = it.isFocused }
     ) {
-        Text(
-            text = label,
-            color = if (focused) SkyColors.FocusTextNavy else if (selected) SkyColors.TextWhite else SkyColors.TextSoft,
-            fontSize = 14.sp,
-            fontWeight = if (selected || focused) FontWeight.ExtraBold else FontWeight.SemiBold,
-            letterSpacing = 0.8.sp
-        )
-        Spacer(modifier = Modifier.height(3.dp))
-        Box(
-            modifier = Modifier
-                .width(52.dp)
-                .height(2.5.dp)
-                .background(
-                    when {
-                        focused -> SkyColors.FocusTextNavy
-                        selected -> SkyColors.TextWhite
-                        else -> Color.Transparent
-                    }
-                )
-        )
+        Column(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = label,
+                color = if (focused) SkyColors.FocusTextNavy else if (selected) SkyColors.TextWhite else SkyColors.TextSoft,
+                fontSize = 14.sp,
+                fontWeight = if (selected || focused) FontWeight.ExtraBold else FontWeight.SemiBold,
+                letterSpacing = 0.8.sp
+            )
+            Spacer(modifier = Modifier.height(3.dp))
+            Box(
+                modifier = Modifier
+                    .width(52.dp)
+                    .height(2.5.dp)
+                    .background(
+                        when {
+                            focused -> SkyColors.FocusTextNavy
+                            selected -> SkyColors.TextWhite
+                            else -> Color.Transparent
+                        }
+                    )
+            )
+        }
     }
 }
 
@@ -406,6 +419,7 @@ fun SkyKeyBadge(
 /**
  * Focusable Sky Digital row item (classic deep blue bar, bright yellow focus bar).
  */
+@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun SkyMenuRow(
     leadingLabel: String? = null,
@@ -420,90 +434,104 @@ fun SkyMenuRow(
 ) {
     var isFocused by remember { mutableStateOf(false) }
 
-    val rowModifier = modifier
-        .fillMaxWidth()
-        .height(rowHeight)
-        .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
-        .onFocusChanged { state ->
-            isFocused = state.isFocused
-            if (state.isFocused) onFocused()
-        }
-        .clickable(onClick = onClick)
-        .background(
-            if (isFocused) {
-                Brush.verticalGradient(listOf(SkyColors.FocusYellowTop, SkyColors.FocusYellow))
-            } else {
-                Brush.verticalGradient(listOf(SkyColors.MenuRowBlue, SkyColors.MenuRowBlueAlt))
+    Surface(
+        onClick = onClick,
+        shape = ClickableSurfaceDefaults.shape(shape = RectangleShape),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = SkyColors.MenuRowBlue,
+            focusedContainerColor = SkyColors.FocusYellow,
+            pressedContainerColor = SkyColors.FocusYellow,
+            contentColor = SkyColors.TextWhite,
+            focusedContentColor = SkyColors.FocusTextNavy,
+            pressedContentColor = SkyColors.FocusTextNavy
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.0f, pressedScale = 1.0f),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(rowHeight)
+            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .onFocusChanged { state ->
+                isFocused = state.isFocused
+                if (state.isFocused) onFocused()
             }
-        )
-        .border(
-            width = if (isFocused) 1.5.dp else 0.75.dp,
-            color = if (isFocused) Color.White else SkyColors.DividerCyan.copy(alpha = 0.5f)
-        )
-        .padding(horizontal = 14.dp)
-
-    Row(
-        modifier = rowModifier,
-        verticalAlignment = Alignment.CenterVertically
+            .border(
+                width = if (isFocused) 1.5.dp else 0.75.dp,
+                color = if (isFocused) Color.White else SkyColors.DividerCyan.copy(alpha = 0.5f)
+            )
     ) {
-        val textColor = if (isFocused) SkyColors.FocusTextNavy else SkyColors.TextWhite
-        val subTextColor = if (isFocused) SkyColors.FocusTextNavy.copy(alpha = 0.85f) else SkyColors.TextSoft
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    if (isFocused) {
+                        Brush.verticalGradient(listOf(SkyColors.FocusYellowTop, SkyColors.FocusYellow))
+                    } else {
+                        Brush.verticalGradient(listOf(SkyColors.MenuRowBlue, SkyColors.MenuRowBlueAlt))
+                    }
+                )
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val textColor = if (isFocused) SkyColors.FocusTextNavy else SkyColors.TextWhite
+            val subTextColor = if (isFocused) SkyColors.FocusTextNavy.copy(alpha = 0.85f) else SkyColors.TextSoft
 
-        if (leadingLabel != null) {
+            if (leadingLabel != null) {
+                Text(
+                    text = leadingLabel,
+                    color = textColor,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.width(34.dp)
+                )
+            }
+
             Text(
-                text = leadingLabel,
+                text = title,
                 color = textColor,
                 fontSize = 14.sp,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.width(34.dp)
-            )
-        }
-
-        Text(
-            text = title,
-            color = textColor,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-
-        if (isActiveMark) {
-            Text(
-                text = "✓",
-                color = if (isFocused) SkyColors.FocusTextNavy else SkyColors.FocusYellow,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(horizontal = 6.dp)
-            )
-        }
-
-        trailingCols.forEachIndexed { index, col ->
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .width(1.dp)
-                    .background(
-                        if (isFocused) SkyColors.FocusTextNavy.copy(alpha = 0.25f)
-                        else SkyColors.DividerCyan.copy(alpha = 0.45f)
-                    )
-            )
-            Text(
-                text = col,
-                color = subTextColor,
-                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .width(if (index == 0) 54.dp else 82.dp)
-                    .padding(horizontal = 8.dp)
+                modifier = Modifier.weight(1f)
             )
+
+            if (isActiveMark) {
+                Text(
+                    text = "✓",
+                    color = if (isFocused) SkyColors.FocusTextNavy else SkyColors.FocusYellow,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.padding(horizontal = 6.dp)
+                )
+            }
+
+            trailingCols.forEachIndexed { index, col ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .width(1.dp)
+                        .background(
+                            if (isFocused) SkyColors.FocusTextNavy.copy(alpha = 0.25f)
+                            else SkyColors.DividerCyan.copy(alpha = 0.45f)
+                        )
+                )
+                Text(
+                    text = col,
+                    color = subTextColor,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .width(if (index == 0) 54.dp else 82.dp)
+                        .padding(horizontal = 8.dp)
+                )
+            }
         }
     }
 }
 
+@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun SkyActionPill(
     label: String,
@@ -514,33 +542,39 @@ fun SkyActionPill(
 ) {
     var focused by remember { mutableStateOf(false) }
 
-    Box(
+    Surface(
+        onClick = onClick,
+        shape = ClickableSurfaceDefaults.shape(shape = RectangleShape),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = if (selected) SkyColors.PanelBlue else SkyColors.HeaderBlue,
+            focusedContainerColor = SkyColors.FocusYellow,
+            pressedContainerColor = SkyColors.FocusYellow,
+            contentColor = SkyColors.TextWhite,
+            focusedContentColor = SkyColors.FocusTextNavy,
+            pressedContentColor = SkyColors.FocusTextNavy
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.0f, pressedScale = 1.0f),
         modifier = modifier
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick)
-            .background(
-                when {
-                    focused -> SkyColors.FocusYellow
-                    selected -> SkyColors.PanelBlue
-                    else -> SkyColors.HeaderBlue
-                }
-            )
             .border(
                 width = if (focused) 1.5.dp else 1.dp,
                 color = if (focused) Color.White else SkyColors.PanelBlueBorder.copy(alpha = 0.7f)
             )
-            .padding(horizontal = 16.dp, vertical = 7.dp),
-        contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = label.uppercase(),
-            color = if (focused) SkyColors.FocusTextNavy else SkyColors.TextWhite,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.ExtraBold,
-            letterSpacing = 0.7.sp,
-            maxLines = 1
-        )
+        Box(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = label.uppercase(),
+                color = if (focused) SkyColors.FocusTextNavy else SkyColors.TextWhite,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = 0.7.sp,
+                maxLines = 1
+            )
+        }
     }
 }
 
