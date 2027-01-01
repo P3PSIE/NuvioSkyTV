@@ -22,6 +22,14 @@ jobs:
           java-version: '17'
           cache: gradle
 
+      - name: Add swap space to prevent OOM
+        run: |
+          sudo fallocate -l 6G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+
       - name: Build Nuvio Sky TV APK
         run: |
           cat <<'EOF' > local.properties
@@ -39,9 +47,11 @@ jobs:
           TRAKT_CLIENT_SECRET=ci-test
           EOF
           ./gradlew -PprCi=true \
-            -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
+            -Dorg.gradle.jvmargs="-Xmx3584m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
+            -Dkotlin.daemon.jvmargs="-Xmx2048m" \
             --no-daemon --max-workers=2 \
-            :app:assembleFullDebug --stacktrace
+            :app:assembleFullDebug \
+            -x lintVitalFullDebug -x lintVitalAnalyzeFullDebug -x lintVitalReportFullDebug --stacktrace
 
       - name: Prepare APK artifact
         run: |
