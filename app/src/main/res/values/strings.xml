@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio Sky</string>
+    <string name="app_name">Retruvio</string>
     <string name="tv_channel_continue_watching">Continue Watching</string>
     <string name="type_movie">Movie</string>
     <string name="type_movies">Movies</string>
@@ -1104,10 +1104,12 @@
 
     <string name="layout_title">Layout Settings</string>
     <string name="layout_subtitle">Adjust home layout, content visibility, and poster behavior</string>
-    <string name="layout_sky_digital">Sky Digital</string>
-    <string name="layout_sky_digital_desc">Classic 90s–00s UK Sky TV numbered menu, 2-column EPG guide &amp; Search &amp; Scan player banner</string>
-    <string name="layout_sky_epg_music">Sky Digital EPG Music</string>
-    <string name="layout_sky_epg_music_sub">Play nostalgic late-90s ambient Sky TV Guide music while browsing menus.</string>
+    <string name="layout_sky_digital">Retruvio TV Box</string>
+    <string name="layout_sky_digital_desc">Authentic UK Set-Top Box UI — Sky Digital, Sky+ HD, Sky Glass, Virgin Media, Freeview &amp; Freesat</string>
+    <string name="layout_sky_epg_music">Retro EPG Background Music</string>
+    <string name="layout_sky_epg_music_sub">Play nostalgic late-90s ambient Sky TV Guide lounge music while browsing menus.</string>
+    <string name="layout_box_skin_title">TV Box Skin</string>
+    <string name="layout_box_skin_sub">Switch live between Sky Digital 90s, Sky+ HD 2010s, Sky Glass, Virgin Media, Freeview Play &amp; Freesat.</string>
     <string name="layout_classic">Classic View</string>
     <string name="layout_grid">Grid View</string>
     <string name="layout_modern">Modern View</string>

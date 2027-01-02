@@ -682,6 +682,14 @@ open class MainActivity : ComponentActivity() {
             val skyEpgMusicEnabled by key(activeProfileId, startupSession) {
                 layoutPreferenceDataStore.skyEpgMusicEnabled.collectAsState(initial = true)
             }
+            val selectedBoxSkin by key(activeProfileId, startupSession) {
+                layoutPreferenceDataStore.selectedBoxSkin.collectAsState(
+                    initial = com.nuvio.tv.ui.sky.RetruvioBoxSkin.SKY_DIGITAL_90S
+                )
+            }
+            val retruvioSkinSpec = remember(selectedBoxSkin) {
+                com.nuvio.tv.ui.sky.RetruvioSkins.specFor(selectedBoxSkin)
+            }
             val isSkyDigitalMode = selectedHomeLayout == com.nuvio.tv.domain.model.HomeLayout.SKY_DIGITAL
             val installedAddons by key(activeProfileId, startupSession) {
                 remember(addonRepository) {
@@ -698,7 +706,8 @@ open class MainActivity : ComponentActivity() {
                 amoledMode = mainUiPrefs.amoledMode,
                 amoledSurfacesMode = mainUiPrefs.amoledSurfacesMode,
                 settingsUiStyle = mainUiPrefs.settingsUiStyle,
-                skyDigitalMode = isSkyDigitalMode
+                skyDigitalMode = isSkyDigitalMode,
+                skyDigitalPalette = retruvioSkinSpec.toNuvioThemePalette()
             ) {
                 val defaultBringIntoViewSpec = LocalBringIntoViewSpec.current
                 val bringIntoViewSpec = if (mainUiPrefs.smoothBringIntoViewEnabled) {
@@ -811,7 +820,8 @@ open class MainActivity : ComponentActivity() {
                     LocalStartupLoadingState provides startupLoadingState,
                     LocalStartupSplashEnabled provides startupSplashEnabled,
                     com.nuvio.tv.ui.sky.LocalSkyDigitalMode provides isSkyDigitalMode,
-                    com.nuvio.tv.ui.sky.LocalSkyEpgMusicEnabled provides skyEpgMusicEnabled
+                    com.nuvio.tv.ui.sky.LocalSkyEpgMusicEnabled provides skyEpgMusicEnabled,
+                    com.nuvio.tv.ui.sky.LocalRetruvioSkin provides retruvioSkinSpec
                 ) {
                 val transparentPlayerBackdrop = PlayerWindowBackdrop.isTransparentRequested
                 Surface(

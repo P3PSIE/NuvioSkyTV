@@ -75,6 +75,32 @@ internal fun LayoutHomeLayoutSection(
     }
 
     if (uiState.selectedLayout == HomeLayout.SKY_DIGITAL) {
+        Text(
+            text = stringResource(R.string.layout_box_skin_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = NuvioTheme.colors.TextPrimary
+        )
+        Text(
+            text = stringResource(R.string.layout_box_skin_sub),
+            style = MaterialTheme.typography.bodySmall,
+            color = NuvioTheme.colors.TextSecondary
+        )
+        val skins = com.nuvio.tv.ui.sky.RetruvioBoxSkin.entries
+        skins.chunked(3).forEach { rowSkins ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+            ) {
+                rowSkins.forEach { boxSkin ->
+                    RetruvioBoxSkinCard(
+                        boxSkin = boxSkin,
+                        isSelected = uiState.selectedBoxSkin == boxSkin,
+                        onClick = { onEvent(LayoutSettingsEvent.SelectBoxSkin(boxSkin)) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
         SettingsToggleRow(
             title = stringResource(R.string.layout_sky_epg_music),
             subtitle = stringResource(R.string.layout_sky_epg_music_sub),
@@ -161,6 +187,32 @@ internal fun LayoutHomeContentSection(
     onEvent: (LayoutSettingsEvent) -> Unit
 ) {
     if (uiState.selectedLayout == HomeLayout.SKY_DIGITAL) {
+        Text(
+            text = stringResource(R.string.layout_box_skin_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = NuvioTheme.colors.TextPrimary
+        )
+        Text(
+            text = stringResource(R.string.layout_box_skin_sub),
+            style = MaterialTheme.typography.bodySmall,
+            color = NuvioTheme.colors.TextSecondary
+        )
+        val skins = com.nuvio.tv.ui.sky.RetruvioBoxSkin.entries
+        skins.chunked(3).forEach { rowSkins ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+            ) {
+                rowSkins.forEach { boxSkin ->
+                    RetruvioBoxSkinCard(
+                        boxSkin = boxSkin,
+                        isSelected = uiState.selectedBoxSkin == boxSkin,
+                        onClick = { onEvent(LayoutSettingsEvent.SelectBoxSkin(boxSkin)) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
         SettingsToggleRow(
             title = stringResource(R.string.layout_sky_epg_music),
             subtitle = stringResource(R.string.layout_sky_epg_music_sub),
@@ -339,6 +391,7 @@ private fun LayoutCard(
             ) {
                 when (layout) {
                     HomeLayout.SKY_DIGITAL -> com.nuvio.tv.ui.sky.SkyDigitalLayoutPreview(
+                        boxSkin = com.nuvio.tv.ui.sky.LocalRetruvioSkin.current.skin,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(112.dp)
@@ -383,6 +436,74 @@ private fun LayoutCard(
                     },
                     style = MaterialTheme.typography.labelLarge,
                     color = if (isSelected || isFocused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RetruvioBoxSkinCard(
+    boxSkin: com.nuvio.tv.ui.sky.RetruvioBoxSkin,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var isFocused by remember { mutableStateOf(false) }
+
+    Card(
+        onClick = onClick,
+        modifier = modifier
+            .onFocusChanged { state -> isFocused = state.isFocused },
+        colors = CardDefaults.colors(
+            containerColor = NuvioTheme.colors.BackgroundElevated,
+            focusedContainerColor = NuvioTheme.colors.BackgroundElevated
+        ),
+        border = CardDefaults.border(
+            border = if (isSelected) Border(
+                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.hairline),
+                shape = RoundedCornerShape(SettingsSecondaryCardRadius)
+            ) else Border.None,
+            focusedBorder = Border(
+                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
+                shape = RoundedCornerShape(SettingsSecondaryCardRadius)
+            )
+        ),
+        shape = CardDefaults.shape(RoundedCornerShape(SettingsSecondaryCardRadius)),
+        scale = CardDefaults.scale(focusedScale = 1.03f, pressedScale = 1f)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            com.nuvio.tv.ui.sky.SkyDigitalLayoutPreview(
+                boxSkin = boxSkin,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(92.dp)
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                if (isSelected) {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        tint = NuvioTheme.colors.FocusRing,
+                        modifier = Modifier
+                            .size(14.dp)
+                            .padding(end = 4.dp)
+                    )
+                }
+                Text(
+                    text = "${boxSkin.displayName} (${boxSkin.eraLabel})",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (isSelected || isFocused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
+                    maxLines = 1
                 )
             }
         }

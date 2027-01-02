@@ -328,7 +328,7 @@ private fun SkyHomeNumberedMenu(
                 ) {
                     Text(
                         text = "${safePage + 1} of $totalPages",
-                        color = SkyColors.FocusTextNavy,
+                        color = LocalRetruvioSkin.current.pageCounterColor,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -418,18 +418,19 @@ private fun SkyCatalogListGuide(
                 ) {
                     Text(
                         text = if (items.isEmpty()) "0 of 0" else "${safeIndex + 1} of ${items.size}",
-                        color = SkyColors.FocusTextNavy,
+                        color = LocalRetruvioSkin.current.pageCounterColor,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
 
                 if (items.isEmpty()) {
+                    val skin = LocalRetruvioSkin.current
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(SkyColors.PanelBlue)
-                            .border(1.dp, SkyColors.PanelBlueBorder),
+                            .background(skin.panelFill)
+                            .border(1.dp, skin.panelBorder),
                         contentAlignment = Alignment.Center
                     ) {
                         if (catalogRow == null || catalogRow.isLoading) {
@@ -437,7 +438,7 @@ private fun SkyCatalogListGuide(
                         } else {
                             Text(
                                 text = "NO TITLES AVAILABLE",
-                                color = SkyColors.TextWhite,
+                                color = skin.textPrimary,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -739,11 +740,13 @@ fun SkyPreviewInfoPanel(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val skin = LocalRetruvioSkin.current
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(skin.panelRadius)
 
     Column(
         modifier = modifier
-            .background(SkyColors.PanelBlue)
-            .border(1.5.dp, SkyColors.PanelBlueBorder.copy(alpha = 0.8f))
+            .background(skin.panelFill, shape)
+            .border(1.5.dp, skin.panelBorder.copy(alpha = 0.85f), shape)
             .padding(14.dp)
     ) {
         if (!posterUrl.isNullOrBlank()) {
@@ -757,15 +760,15 @@ fun SkyPreviewInfoPanel(
                 modifier = Modifier
                     .width(114.dp)
                     .height(166.dp)
-                    .background(SkyColors.HeaderBlueDark)
-                    .border(1.dp, SkyColors.PanelBlueBorder)
+                    .background(skin.headerTop)
+                    .border(1.dp, skin.panelBorder)
             )
             Spacer(modifier = Modifier.height(10.dp))
         }
 
         Text(
             text = title.ifBlank { "Select a title" },
-            color = SkyColors.TextWhite,
+            color = skin.textPrimary,
             fontSize = 17.sp,
             fontWeight = FontWeight.ExtraBold,
             maxLines = 2,
@@ -781,7 +784,7 @@ fun SkyPreviewInfoPanel(
             Spacer(modifier = Modifier.height(3.dp))
             Text(
                 text = metaLine,
-                color = SkyColors.FocusYellow,
+                color = skin.accentHighlight,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -798,7 +801,7 @@ fun SkyPreviewInfoPanel(
             Spacer(modifier = Modifier.height(3.dp))
             Text(
                 text = genreLine,
-                color = SkyColors.TextSoft,
+                color = skin.textSoft,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
@@ -810,7 +813,7 @@ fun SkyPreviewInfoPanel(
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = description,
-                color = SkyColors.TextWhite.copy(alpha = 0.94f),
+                color = skin.textPrimary.copy(alpha = 0.94f),
                 fontSize = 12.5.sp,
                 lineHeight = 17.sp,
                 maxLines = 7,

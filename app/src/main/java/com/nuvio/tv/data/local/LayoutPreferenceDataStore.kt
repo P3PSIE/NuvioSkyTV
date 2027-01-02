@@ -73,6 +73,7 @@ class LayoutPreferenceDataStore @Inject constructor(
     private val gson = Gson()
 
     private val layoutKey = stringPreferencesKey("selected_layout")
+    private val boxSkinKey = stringPreferencesKey("selected_box_skin")
     private val skyEpgMusicEnabledKey = booleanPreferencesKey("sky_epg_music_enabled")
     private val hasChosenKey = booleanPreferencesKey("has_chosen_layout")
     private val heroCatalogKey = stringPreferencesKey("hero_catalog_key")
@@ -187,6 +188,12 @@ class LayoutPreferenceDataStore @Inject constructor(
 
     val skyEpgMusicEnabled: Flow<Boolean> = profileFlow { prefs ->
         prefs[skyEpgMusicEnabledKey] ?: true
+    }
+
+    val selectedBoxSkin: Flow<com.nuvio.tv.ui.sky.RetruvioBoxSkin> = profileFlow { prefs ->
+        val raw = prefs[boxSkinKey] ?: com.nuvio.tv.ui.sky.RetruvioBoxSkin.SKY_DIGITAL_90S.name
+        com.nuvio.tv.ui.sky.RetruvioBoxSkin.entries.firstOrNull { it.name == raw }
+            ?: com.nuvio.tv.ui.sky.RetruvioBoxSkin.SKY_DIGITAL_90S
     }
 
     val continueWatchingEnabled: Flow<Boolean> = profileFlow { prefs ->
@@ -591,6 +598,12 @@ class LayoutPreferenceDataStore @Inject constructor(
     suspend fun setSkyEpgMusicEnabled(enabled: Boolean) {
         store().edit { prefs ->
             prefs[skyEpgMusicEnabledKey] = enabled
+        }
+    }
+
+    suspend fun setBoxSkin(skin: com.nuvio.tv.ui.sky.RetruvioBoxSkin) {
+        store().edit { prefs ->
+            prefs[boxSkinKey] = skin.name
         }
     }
 

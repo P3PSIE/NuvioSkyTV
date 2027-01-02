@@ -282,7 +282,7 @@ fun SkyMetaDetailsScreen(
                     if (isSeries && orderedSeasons.size > 1) {
                         Text(
                             text = "▼ SEASONS  ·  CH+/CH- TO SWITCH",
-                            color = SkyColors.FocusTextNavy.copy(alpha = 0.85f),
+                            color = LocalRetruvioSkin.current.pageCounterColor.copy(alpha = 0.88f),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.padding(start = 8.dp)
@@ -291,7 +291,7 @@ fun SkyMetaDetailsScreen(
                     if (uiState.isInLibrary) {
                         Text(
                             text = "★ IN MY LIST",
-                            color = SkyColors.FocusTextNavy,
+                            color = LocalRetruvioSkin.current.pageCounterColor,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.padding(start = 6.dp)
@@ -413,6 +413,9 @@ private fun SkyDetailTopSynopsisRow(meta: Meta) {
         addAll(meta.genres.take(4))
     }.joinToString(" · ")
 
+    val skin = LocalRetruvioSkin.current
+    val panelShape = androidx.compose.foundation.shape.RoundedCornerShape(skin.panelRadius)
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -423,15 +426,15 @@ private fun SkyDetailTopSynopsisRow(meta: Meta) {
             modifier = Modifier
                 .weight(0.75f)
                 .fillMaxHeight()
-                .background(SkyColors.PanelBlue)
-                .border(1.dp, SkyColors.PanelBlueBorder.copy(alpha = 0.75f))
+                .background(skin.panelFill, panelShape)
+                .border(1.dp, skin.panelBorder.copy(alpha = 0.8f), panelShape)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
                 Text(
                     text = meta.name,
-                    color = SkyColors.TextWhite,
+                    color = skin.textPrimary,
                     fontSize = 19.sp,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1,
@@ -440,7 +443,7 @@ private fun SkyDetailTopSynopsisRow(meta: Meta) {
                 if (metaLine.isNotBlank()) {
                     Text(
                         text = metaLine,
-                        color = SkyColors.TextSoft,
+                        color = skin.accentHighlight,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1
@@ -449,7 +452,7 @@ private fun SkyDetailTopSynopsisRow(meta: Meta) {
                 if (genreLine.isNotBlank()) {
                     Text(
                         text = genreLine,
-                        color = SkyColors.TextMuted,
+                        color = skin.textMuted,
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -460,7 +463,7 @@ private fun SkyDetailTopSynopsisRow(meta: Meta) {
             if (!meta.description.isNullOrBlank()) {
                 Text(
                     text = meta.description,
-                    color = SkyColors.TextWhite.copy(alpha = 0.95f),
+                    color = skin.textPrimary.copy(alpha = 0.95f),
                     fontSize = 12.sp,
                     lineHeight = 15.5.sp,
                     maxLines = 3,
@@ -474,8 +477,8 @@ private fun SkyDetailTopSynopsisRow(meta: Meta) {
             modifier = Modifier
                 .weight(0.25f)
                 .fillMaxHeight()
-                .background(SkyColors.HeaderBlueDark)
-                .border(1.dp, SkyColors.PanelBlueBorder.copy(alpha = 0.8f))
+                .background(skin.headerTop, panelShape)
+                .border(1.dp, skin.panelBorder.copy(alpha = 0.85f), panelShape)
         ) {
             if (!thumbUrl.isNullOrBlank()) {
                 AsyncImage(
@@ -545,13 +548,15 @@ private fun SkySeriesSeasonsAndEpisodesPanel(
             }
         }
 
-        // Main split blue panel
+        // Main split panel
+        val panelSkin = LocalRetruvioSkin.current
+        val splitShape = androidx.compose.foundation.shape.RoundedCornerShape(panelSkin.panelRadius)
         Row(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .background(SkyColors.PanelBlue)
-                .border(1.5.dp, SkyColors.PanelBlueBorder.copy(alpha = 0.85f))
+                .background(panelSkin.panelFill, splitShape)
+                .border(1.5.dp, panelSkin.panelBorder.copy(alpha = 0.85f), splitShape)
                 .padding(10.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -651,18 +656,20 @@ private fun SkySeasonTab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val skin = LocalRetruvioSkin.current
+    val tabShape = androidx.compose.foundation.shape.RoundedCornerShape(skin.tabRadius)
     var focused by remember { mutableStateOf(false) }
 
     Surface(
         onClick = onClick,
-        shape = ClickableSurfaceDefaults.shape(shape = RectangleShape),
+        shape = ClickableSurfaceDefaults.shape(shape = tabShape),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) SkyColors.PanelBlue else SkyColors.HeaderBlue,
-            focusedContainerColor = SkyColors.FocusYellow,
-            pressedContainerColor = SkyColors.FocusYellow,
-            contentColor = if (selected) SkyColors.FocusYellow else SkyColors.TextWhite,
-            focusedContentColor = SkyColors.FocusTextNavy,
-            pressedContentColor = SkyColors.FocusTextNavy
+            containerColor = if (selected) skin.panelFill else skin.headerBottom,
+            focusedContainerColor = skin.focusBottom,
+            pressedContainerColor = skin.focusBottom,
+            contentColor = if (selected) skin.accentHighlight else skin.textPrimary,
+            focusedContentColor = skin.focusText,
+            pressedContentColor = skin.focusText
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.0f, pressedScale = 1.0f),
         modifier = modifier
@@ -673,18 +680,19 @@ private fun SkySeasonTab(
             .border(
                 width = if (focused || selected) 1.5.dp else 1.dp,
                 color = when {
-                    focused -> Color.White
-                    selected -> SkyColors.FocusYellow
-                    else -> SkyColors.PanelBlueBorder.copy(alpha = 0.8f)
-                }
+                    focused -> skin.focusBorder
+                    selected -> skin.accentHighlight
+                    else -> skin.panelBorder.copy(alpha = 0.8f)
+                },
+                shape = tabShape
             )
     ) {
         Text(
             text = label,
             color = when {
-                focused -> SkyColors.FocusTextNavy
-                selected -> SkyColors.FocusYellow
-                else -> SkyColors.TextWhite
+                focused -> skin.focusText
+                selected -> skin.accentHighlight
+                else -> skin.textPrimary
             },
             fontSize = 12.sp,
             fontWeight = FontWeight.ExtraBold,
@@ -810,22 +818,24 @@ private fun SkyDetailOptionsModal(
             .background(Color.Black.copy(alpha = 0.55f)),
         contentAlignment = Alignment.Center
     ) {
+        val modalSkin = LocalRetruvioSkin.current
+        val modalShape = androidx.compose.foundation.shape.RoundedCornerShape(modalSkin.panelRadius)
         Column(
             modifier = Modifier
                 .width(420.dp)
-                .background(SkyColors.OsdBannerMid)
-                .border(2.dp, Color.White)
+                .background(modalSkin.osdMid, modalShape)
+                .border(2.dp, modalSkin.focusBorder, modalShape)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(SkyColors.HeaderBlue)
+                    .background(modalSkin.headerBottom)
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = "OPTIONS",
-                    color = SkyColors.TextWhite,
+                    color = modalSkin.textPrimary,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 0.8.sp
@@ -833,7 +843,7 @@ private fun SkyDetailOptionsModal(
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
                     text = "BACK to close",
-                    color = SkyColors.TextSoft,
+                    color = modalSkin.textSoft,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold
                 )

@@ -102,7 +102,7 @@ fun SkyLibraryScreen(
             Spacer(modifier = Modifier.weight(1f))
             Text(
                 text = if (filteredEntries.isEmpty()) "0 of 0" else "${safeIdx + 1} of ${filteredEntries.size}",
-                color = SkyColors.FocusTextNavy,
+                color = LocalRetruvioSkin.current.pageCounterColor,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -123,8 +123,8 @@ fun SkyLibraryScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(SkyColors.PanelBlue)
-                            .border(1.5.dp, SkyColors.PanelBlueBorder),
+                            .background(LocalRetruvioSkin.current.panelFill)
+                            .border(1.5.dp, LocalRetruvioSkin.current.panelBorder),
                         contentAlignment = Alignment.Center
                     ) {
                         SkyLoadingBox(label = "LOADING SAVED LIBRARY...")
@@ -133,8 +133,8 @@ fun SkyLibraryScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(SkyColors.PanelBlue)
-                            .border(1.5.dp, SkyColors.PanelBlueBorder),
+                            .background(LocalRetruvioSkin.current.panelFill)
+                            .border(1.5.dp, LocalRetruvioSkin.current.panelBorder),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -223,7 +223,9 @@ fun SkySearchScreen(
             .padding(horizontal = 36.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Sky Search bar row
+        // Search bar row
+        val skin = LocalRetruvioSkin.current
+        val searchShape = androidx.compose.foundation.shape.RoundedCornerShape(skin.cornerRadius.coerceAtLeast(2.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -233,10 +235,11 @@ fun SkySearchScreen(
                 modifier = Modifier
                     .weight(1f)
                     .height(40.dp)
-                    .background(if (inputFocused) SkyColors.FocusYellow else SkyColors.PanelBlue)
+                    .background(if (inputFocused) skin.focusBottom else skin.panelFill, searchShape)
                     .border(
                         width = if (inputFocused) 2.dp else 1.5.dp,
-                        color = if (inputFocused) Color.White else SkyColors.PanelBlueBorder
+                        color = if (inputFocused) skin.focusBorder else skin.panelBorder,
+                        shape = searchShape
                     )
                     .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.CenterStart
@@ -246,11 +249,11 @@ fun SkySearchScreen(
                     onValueChange = { onEvent(SearchEvent.QueryChanged(it)) },
                     singleLine = true,
                     textStyle = TextStyle(
-                        color = if (inputFocused) SkyColors.FocusTextNavy else SkyColors.TextWhite,
+                        color = if (inputFocused) skin.focusText else skin.textPrimary,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
                     ),
-                    cursorBrush = SolidColor(if (inputFocused) SkyColors.FocusTextNavy else SkyColors.FocusYellow),
+                    cursorBrush = SolidColor(if (inputFocused) skin.focusText else skin.accentHighlight),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { onEvent(SearchEvent.SubmitSearch) }),
                     modifier = Modifier
@@ -260,8 +263,8 @@ fun SkySearchScreen(
                     decorationBox = { inner ->
                         if (uiState.query.isEmpty()) {
                             Text(
-                                text = "Type title to search Sky Guide...",
-                                color = if (inputFocused) SkyColors.FocusTextNavy.copy(alpha = 0.7f) else SkyColors.TextMuted,
+                                text = "Type title to search Retruvio...",
+                                color = if (inputFocused) skin.focusText.copy(alpha = 0.7f) else skin.textMuted,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -320,7 +323,7 @@ fun SkySearchScreen(
                 ) {
                     Text(
                         text = if (flatResults.isEmpty()) "0 of 0" else "${safeIdx + 1} of ${flatResults.size}",
-                        color = SkyColors.FocusTextNavy,
+                        color = LocalRetruvioSkin.current.pageCounterColor,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -330,8 +333,8 @@ fun SkySearchScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(SkyColors.PanelBlue)
-                            .border(1.5.dp, SkyColors.PanelBlueBorder),
+                            .background(LocalRetruvioSkin.current.panelFill)
+                            .border(1.5.dp, LocalRetruvioSkin.current.panelBorder),
                         contentAlignment = Alignment.Center
                     ) {
                         SkyLoadingBox(label = "SEARCHING SKY GUIDE...")
@@ -340,8 +343,8 @@ fun SkySearchScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(SkyColors.PanelBlue)
-                            .border(1.5.dp, SkyColors.PanelBlueBorder),
+                            .background(LocalRetruvioSkin.current.panelFill)
+                            .border(1.5.dp, LocalRetruvioSkin.current.panelBorder),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -477,7 +480,7 @@ fun SkyTvGuideScreen(
                 ) {
                     Text(
                         text = if (visibleItems.isEmpty()) "0 of 0" else "${safeIdx + 1} of ${visibleItems.size}",
-                        color = SkyColors.FocusTextNavy,
+                        color = LocalRetruvioSkin.current.pageCounterColor,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -487,8 +490,8 @@ fun SkyTvGuideScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(SkyColors.PanelBlue)
-                            .border(1.5.dp, SkyColors.PanelBlueBorder),
+                            .background(LocalRetruvioSkin.current.panelFill)
+                            .border(1.5.dp, LocalRetruvioSkin.current.panelBorder),
                         contentAlignment = Alignment.Center
                     ) {
                         SkyLoadingBox(label = "LOADING TV GUIDE...")
@@ -497,8 +500,8 @@ fun SkyTvGuideScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(SkyColors.PanelBlue)
-                            .border(1.5.dp, SkyColors.PanelBlueBorder),
+                            .background(LocalRetruvioSkin.current.panelFill)
+                            .border(1.5.dp, LocalRetruvioSkin.current.panelBorder),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -619,7 +622,7 @@ fun SkyFolderDetailScreen(
                         ) {
                             Text(
                                 text = if (items.isEmpty()) "0 of 0" else "${safeIdx + 1} of ${items.size}",
-                                color = SkyColors.FocusTextNavy,
+                                color = LocalRetruvioSkin.current.pageCounterColor,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )

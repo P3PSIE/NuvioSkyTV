@@ -8,8 +8,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -39,10 +37,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -69,57 +63,217 @@ fun SkyGradientBackground(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
 ) {
+    val skin = LocalRetruvioSkin.current
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(SkyColors.BackgroundBrush),
+            .background(skin.backgroundBrush),
         content = content
     )
 }
 
 /**
- * Iconic Sky-style lowercase `nuy` wordmark with the 3 little accent dots beneath.
+ * Era-authentic set-top box wordmark for Retruvio that adapts to whichever UK TV box skin is active.
  */
 @Composable
 fun NuyLogo(
     modifier: Modifier = Modifier,
-    fontSize: TextUnit = 30.sp
+    fontSize: TextUnit = 30.sp,
+    overrideSkin: RetruvioBoxSkin? = null
 ) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "nuy",
-            color = SkyColors.TextWhite,
-            fontSize = fontSize,
-            fontWeight = FontWeight.ExtraBold,
-            letterSpacing = (-1.2).sp,
-            lineHeight = fontSize
-        )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(top = 1.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(4.dp)
-                    .clip(CircleShape)
-                    .background(Color(0xFF7FD4FF))
-            )
-            Box(
-                modifier = Modifier
-                    .size(4.dp)
-                    .clip(CircleShape)
-                    .background(SkyColors.FocusYellow)
-            )
-            Box(
-                modifier = Modifier
-                    .size(4.dp)
-                    .clip(CircleShape)
-                    .background(SkyColors.TextWhite)
-            )
+    val activeSkin = overrideSkin ?: LocalRetruvioSkin.current.skin
+    when (activeSkin) {
+        RetruvioBoxSkin.SKY_DIGITAL_90S -> {
+            Column(
+                modifier = modifier,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "ret",
+                    color = Color.White,
+                    fontSize = fontSize,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-1.2).sp,
+                    lineHeight = fontSize
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(top = 1.dp)
+                ) {
+                    Box(Modifier.size(4.dp).clip(CircleShape).background(Color(0xFF7FD4FF)))
+                    Box(Modifier.size(4.dp).clip(CircleShape).background(Color(0xFFFFF04D)))
+                    Box(Modifier.size(4.dp).clip(CircleShape).background(Color.White))
+                }
+            }
+        }
+
+        RetruvioBoxSkin.SKY_PLUS_HD_2010S -> {
+            Row(
+                modifier = modifier,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Text(
+                    text = "ret",
+                    color = Color.White,
+                    fontSize = fontSize,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-1.0).sp
+                )
+                Text(
+                    text = "+",
+                    color = Color(0xFFFFD426),
+                    fontSize = (fontSize.value * 0.92f).sp,
+                    fontWeight = FontWeight.Black
+                )
+                Box(
+                    modifier = Modifier
+                        .background(
+                            Brush.verticalGradient(listOf(Color(0xFF39B4FF), Color(0xFF0E68C8))),
+                            RoundedCornerShape(3.dp)
+                        )
+                        .border(0.75.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(3.dp))
+                        .padding(horizontal = 5.dp, vertical = 1.dp)
+                ) {
+                    Text(
+                        text = "HD",
+                        color = Color.White,
+                        fontSize = (fontSize.value * 0.36f).sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 0.6.sp
+                    )
+                }
+            }
+        }
+
+        RetruvioBoxSkin.SKY_GLASS -> {
+            Column(modifier = modifier) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "Retruvio",
+                        color = Color.White,
+                        fontSize = (fontSize.value * 0.80f).sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.4).sp
+                    )
+                    Text(
+                        text = "GLASS",
+                        color = Color(0xFF00D4FF),
+                        fontSize = (fontSize.value * 0.38f).sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.6.sp
+                    )
+                }
+                Spacer(modifier = Modifier.height(2.dp))
+                Box(
+                    modifier = Modifier
+                        .width(88.dp)
+                        .height(2.5.dp)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    Color(0xFF00D4FF),
+                                    Color(0xFF6B5BFF),
+                                    Color(0xFFFF2E93),
+                                    Color(0xFFFF8A00)
+                                )
+                            ),
+                            RoundedCornerShape(2.dp)
+                        )
+                )
+            }
+        }
+
+        RetruvioBoxSkin.VIRGIN_MEDIA -> {
+            Row(
+                modifier = modifier,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .background(Color(0xFFE10A0A), RoundedCornerShape(6.dp))
+                        .border(1.dp, Color.White.copy(alpha = 0.8f), RoundedCornerShape(6.dp))
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = "retruvio",
+                        color = Color.White,
+                        fontSize = (fontSize.value * 0.66f).sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = (-0.4).sp
+                    )
+                }
+                Text(
+                    text = "V6",
+                    color = Color(0xFFFFD6DC),
+                    fontSize = (fontSize.value * 0.44f).sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 0.8.sp
+                )
+            }
+        }
+
+        RetruvioBoxSkin.FREEVIEW_PLAY -> {
+            Row(
+                modifier = modifier,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = "retruvio",
+                    color = Color.White,
+                    fontSize = (fontSize.value * 0.74f).sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-0.5).sp
+                )
+                Box(
+                    modifier = Modifier
+                        .background(Color(0xFFE6007E), RoundedCornerShape(4.dp))
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = "▶ PLAY",
+                        color = Color.White,
+                        fontSize = (fontSize.value * 0.34f).sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 0.6.sp
+                    )
+                }
+            }
+        }
+
+        RetruvioBoxSkin.FREESAT -> {
+            Row(
+                modifier = modifier,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = "retruvio",
+                    color = Color.White,
+                    fontSize = (fontSize.value * 0.74f).sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-0.4).sp
+                )
+                Box(
+                    modifier = Modifier
+                        .background(Color(0xFF00E0B8), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 6.dp, vertical = 1.5.dp)
+                ) {
+                    Text(
+                        text = "SAT 4K",
+                        color = Color(0xFF140729),
+                        fontSize = (fontSize.value * 0.32f).sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 0.6.sp
+                    )
+                }
+            }
         }
     }
 }
@@ -147,9 +301,7 @@ fun formatSkyFinishTime(remainingMs: Long, nowMs: Long = System.currentTimeMilli
 }
 
 /**
- * Top dark royal-blue Sky Digital header bar.
- * When [sectionTitle] is null, displays the root navigation tabs (WATCH / TV GUIDE / SEARCH / SETTINGS).
- * When [sectionTitle] is non-null, displays live clock + bold section title beside `nuy`.
+ * Top set-top box header bar that adapts dynamically to the selected Retruvio Box Skin.
  */
 @Composable
 fun SkyTopHeaderBar(
@@ -159,17 +311,14 @@ fun SkyTopHeaderBar(
     onSelectTab: ((SkyTab) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val skin = LocalRetruvioSkin.current
     val clockText = if (showClock) rememberSkyClockString() else ""
     val navCallbacks = LocalSkyNavigation.current
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(SkyColors.HeaderBlueDark, SkyColors.HeaderBlue)
-                )
-            )
+            .background(skin.headerBrush)
     ) {
         Row(
             modifier = Modifier
@@ -186,7 +335,7 @@ fun SkyTopHeaderBar(
                     if (showClock) {
                         Text(
                             text = clockText,
-                            color = SkyColors.TextSoft,
+                            color = skin.textSoft,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             letterSpacing = 0.4.sp
@@ -194,7 +343,7 @@ fun SkyTopHeaderBar(
                     }
                     Text(
                         text = sectionTitle.uppercase(),
-                        color = SkyColors.TextWhite,
+                        color = skin.textPrimary,
                         fontSize = 19.sp,
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 0.9.sp,
@@ -206,12 +355,18 @@ fun SkyTopHeaderBar(
             } else {
                 Spacer(modifier = Modifier.weight(1f))
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(20.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     SkyTab.entries.forEach { tab ->
+                        val tabLabel = when (tab) {
+                            SkyTab.WATCH -> skin.watchTabLabel
+                            SkyTab.TV_GUIDE -> skin.guideTabLabel
+                            SkyTab.SEARCH -> skin.searchTabLabel
+                            SkyTab.SETTINGS -> skin.settingsTabLabel
+                        }
                         SkyTopNavTab(
-                            label = tab.label,
+                            label = tabLabel,
                             selected = activeTab == tab,
                             onClick = {
                                 if (onSelectTab != null) {
@@ -230,12 +385,23 @@ fun SkyTopHeaderBar(
                 }
             }
         }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(2.dp)
-                .background(SkyColors.PanelBlueBorder.copy(alpha = 0.65f))
-        )
+
+        val spectrum = skin.headerSpectrumColors
+        if (spectrum != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .background(Brush.horizontalGradient(spectrum))
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .background(skin.headerRule.copy(alpha = 0.78f))
+            )
+        }
     }
 }
 
@@ -246,18 +412,19 @@ private fun SkyTopNavTab(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val skin = LocalRetruvioSkin.current
     var focused by remember { mutableStateOf(false) }
 
     Surface(
         onClick = onClick,
-        shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(2.dp)),
+        shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(skin.tabRadius.coerceAtLeast(2.dp))),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.Transparent,
-            focusedContainerColor = SkyColors.FocusYellow,
-            pressedContainerColor = SkyColors.FocusYellow,
-            contentColor = if (selected) SkyColors.TextWhite else SkyColors.TextSoft,
-            focusedContentColor = SkyColors.FocusTextNavy,
-            pressedContentColor = SkyColors.FocusTextNavy
+            focusedContainerColor = skin.focusBottom,
+            pressedContainerColor = skin.focusBottom,
+            contentColor = if (selected) skin.textPrimary else skin.textSoft,
+            focusedContentColor = skin.focusText,
+            pressedContentColor = skin.focusText
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.0f, pressedScale = 1.0f),
         modifier = Modifier.onFocusChanged { focused = it.isFocused }
@@ -268,7 +435,7 @@ private fun SkyTopNavTab(
         ) {
             Text(
                 text = label,
-                color = if (focused) SkyColors.FocusTextNavy else if (selected) SkyColors.TextWhite else SkyColors.TextSoft,
+                color = if (focused) skin.focusText else if (selected) skin.textPrimary else skin.textSoft,
                 fontSize = 14.sp,
                 fontWeight = if (selected || focused) FontWeight.ExtraBold else FontWeight.SemiBold,
                 letterSpacing = 0.8.sp
@@ -280,8 +447,8 @@ private fun SkyTopNavTab(
                     .height(2.5.dp)
                     .background(
                         when {
-                            focused -> SkyColors.FocusTextNavy
-                            selected -> SkyColors.TextWhite
+                            focused -> skin.focusText
+                            selected -> skin.accentHighlight
                             else -> Color.Transparent
                         }
                     )
@@ -291,7 +458,7 @@ private fun SkyTopNavTab(
 }
 
 /**
- * Bottom dark royal-blue Sky Digital footer legend bar.
+ * Bottom set-top box footer legend bar.
  */
 @Composable
 fun SkyFooterBar(
@@ -300,17 +467,29 @@ fun SkyFooterBar(
     showDirectNumberHint: Boolean = false,
     modifier: Modifier = Modifier
 ) {
+    val skin = LocalRetruvioSkin.current
+
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(SkyColors.HeaderBlue)
+            .background(skin.headerBottom)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.5.dp)
-                .background(SkyColors.PanelBlueBorder.copy(alpha = 0.55f))
-        )
+        val spectrum = skin.headerSpectrumColors
+        if (spectrum != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .background(Brush.horizontalGradient(spectrum))
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.5.dp)
+                    .background(skin.headerRule.copy(alpha = 0.6f))
+            )
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -337,7 +516,7 @@ fun SkyFooterBar(
                             )
                             Text(
                                 text = action.label,
-                                color = SkyColors.TextWhite,
+                                color = skin.textPrimary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -353,11 +532,11 @@ fun SkyFooterBar(
                         modifier = Modifier
                             .size(10.dp)
                             .clip(RoundedCornerShape(2.dp))
-                            .background(SkyColors.RemoteBlue)
+                            .background(skin.accentHighlight)
                     )
                     Text(
-                        text = leftLabel,
-                        color = SkyColors.TextWhite,
+                        text = "$leftLabel · ${skin.skin.displayName}",
+                        color = skin.textPrimary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -375,7 +554,7 @@ fun SkyFooterBar(
                 if (showDirectNumberHint) {
                     Text(
                         text = "· Press",
-                        color = SkyColors.TextSoft,
+                        color = skin.textSoft,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -391,25 +570,26 @@ fun SkyKeyBadge(
     keyLabel: String,
     description: String
 ) {
+    val skin = LocalRetruvioSkin.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         Box(
             modifier = Modifier
-                .background(SkyColors.FocusYellow, RoundedCornerShape(2.dp))
+                .background(skin.badgeBg, RoundedCornerShape(3.dp))
                 .padding(horizontal = 5.dp, vertical = 1.dp)
         ) {
             Text(
                 text = keyLabel,
-                color = SkyColors.TextBadgeDark,
+                color = skin.badgeText,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.ExtraBold
             )
         }
         Text(
             text = description,
-            color = SkyColors.TextWhite,
+            color = skin.textPrimary,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold
         )
@@ -417,7 +597,7 @@ fun SkyKeyBadge(
 }
 
 /**
- * Focusable Sky Digital row item (classic deep blue bar, bright yellow focus bar).
+ * Focusable Set-Top Box menu/EPG row item powered by native TV Surface.
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -432,18 +612,20 @@ fun SkyMenuRow(
     rowHeight: Dp = 36.dp,
     modifier: Modifier = Modifier
 ) {
+    val skin = LocalRetruvioSkin.current
+    val shape = RoundedCornerShape(skin.cornerRadius)
     var isFocused by remember { mutableStateOf(false) }
 
     Surface(
         onClick = onClick,
-        shape = ClickableSurfaceDefaults.shape(shape = RectangleShape),
+        shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = SkyColors.MenuRowBlue,
-            focusedContainerColor = SkyColors.FocusYellow,
-            pressedContainerColor = SkyColors.FocusYellow,
-            contentColor = SkyColors.TextWhite,
-            focusedContentColor = SkyColors.FocusTextNavy,
-            pressedContentColor = SkyColors.FocusTextNavy
+            containerColor = skin.rowTop,
+            focusedContainerColor = skin.focusBottom,
+            pressedContainerColor = skin.focusBottom,
+            contentColor = skin.textPrimary,
+            focusedContentColor = skin.focusText,
+            pressedContentColor = skin.focusText
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.0f, pressedScale = 1.0f),
         modifier = modifier
@@ -456,24 +638,19 @@ fun SkyMenuRow(
             }
             .border(
                 width = if (isFocused) 1.5.dp else 0.75.dp,
-                color = if (isFocused) Color.White else SkyColors.DividerCyan.copy(alpha = 0.5f)
+                color = if (isFocused) skin.focusBorder else skin.rowDivider.copy(alpha = 0.55f),
+                shape = shape
             )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    if (isFocused) {
-                        Brush.verticalGradient(listOf(SkyColors.FocusYellowTop, SkyColors.FocusYellow))
-                    } else {
-                        Brush.verticalGradient(listOf(SkyColors.MenuRowBlue, SkyColors.MenuRowBlueAlt))
-                    }
-                )
+                .background(if (isFocused) skin.focusBrush else skin.rowBrush)
                 .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val textColor = if (isFocused) SkyColors.FocusTextNavy else SkyColors.TextWhite
-            val subTextColor = if (isFocused) SkyColors.FocusTextNavy.copy(alpha = 0.85f) else SkyColors.TextSoft
+            val textColor = if (isFocused) skin.focusText else skin.textPrimary
+            val subTextColor = if (isFocused) skin.focusText.copy(alpha = 0.85f) else skin.textSoft
 
             if (leadingLabel != null) {
                 Text(
@@ -498,7 +675,7 @@ fun SkyMenuRow(
             if (isActiveMark) {
                 Text(
                     text = "✓",
-                    color = if (isFocused) SkyColors.FocusTextNavy else SkyColors.FocusYellow,
+                    color = if (isFocused) skin.focusText else skin.accentHighlight,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.padding(horizontal = 6.dp)
@@ -511,8 +688,8 @@ fun SkyMenuRow(
                         .fillMaxHeight()
                         .width(1.dp)
                         .background(
-                            if (isFocused) SkyColors.FocusTextNavy.copy(alpha = 0.25f)
-                            else SkyColors.DividerCyan.copy(alpha = 0.45f)
+                            if (isFocused) skin.focusText.copy(alpha = 0.25f)
+                            else skin.rowDivider.copy(alpha = 0.45f)
                         )
                 )
                 Text(
@@ -540,26 +717,33 @@ fun SkyActionPill(
     focusRequester: FocusRequester? = null,
     modifier: Modifier = Modifier
 ) {
+    val skin = LocalRetruvioSkin.current
+    val shape = RoundedCornerShape(skin.pillRadius)
     var focused by remember { mutableStateOf(false) }
 
     Surface(
         onClick = onClick,
-        shape = ClickableSurfaceDefaults.shape(shape = RectangleShape),
+        shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) SkyColors.PanelBlue else SkyColors.HeaderBlue,
-            focusedContainerColor = SkyColors.FocusYellow,
-            pressedContainerColor = SkyColors.FocusYellow,
-            contentColor = SkyColors.TextWhite,
-            focusedContentColor = SkyColors.FocusTextNavy,
-            pressedContentColor = SkyColors.FocusTextNavy
+            containerColor = if (selected) skin.panelFill else skin.headerBottom,
+            focusedContainerColor = skin.focusBottom,
+            pressedContainerColor = skin.focusBottom,
+            contentColor = skin.textPrimary,
+            focusedContentColor = skin.focusText,
+            pressedContentColor = skin.focusText
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.0f, pressedScale = 1.0f),
         modifier = modifier
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .border(
-                width = if (focused) 1.5.dp else 1.dp,
-                color = if (focused) Color.White else SkyColors.PanelBlueBorder.copy(alpha = 0.7f)
+                width = if (focused || selected) 1.5.dp else 1.dp,
+                color = when {
+                    focused -> skin.focusBorder
+                    selected -> skin.accentHighlight
+                    else -> skin.panelBorder.copy(alpha = 0.7f)
+                },
+                shape = shape
             )
     ) {
         Box(
@@ -568,7 +752,7 @@ fun SkyActionPill(
         ) {
             Text(
                 text = label.uppercase(),
-                color = if (focused) SkyColors.FocusTextNavy else SkyColors.TextWhite,
+                color = if (focused) skin.focusText else if (selected) skin.accentHighlight else skin.textPrimary,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = 0.7.sp,
@@ -579,45 +763,65 @@ fun SkyActionPill(
 }
 
 /**
- * Miniature preview card for Sky Digital in Layout Settings & Layout Selection.
+ * Miniature preview card for any Retruvio TV Box Skin (used in Layout Settings & Skin Picker).
  */
 @Composable
 fun SkyDigitalLayoutPreview(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    boxSkin: RetruvioBoxSkin = RetruvioBoxSkin.SKY_DIGITAL_90S
 ) {
+    val spec = remember(boxSkin) { RetruvioSkins.specFor(boxSkin) }
+    val previewShape = RoundedCornerShape(8.dp)
+
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(SkyColors.BackgroundBrush)
-            .border(1.dp, SkyColors.PanelBlueBorder, RoundedCornerShape(8.dp))
+            .clip(previewShape)
+            .background(spec.backgroundBrush)
+            .border(1.dp, spec.panelBorder, previewShape)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(18.dp)
-                .background(SkyColors.HeaderBlue)
+                .height(19.dp)
+                .background(spec.headerBrush)
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "nuy",
+                text = when (boxSkin) {
+                    RetruvioBoxSkin.SKY_DIGITAL_90S -> "ret"
+                    RetruvioBoxSkin.SKY_PLUS_HD_2010S -> "ret+ HD"
+                    RetruvioBoxSkin.SKY_GLASS -> "Retruvio GLASS"
+                    RetruvioBoxSkin.VIRGIN_MEDIA -> "retruvio V6"
+                    RetruvioBoxSkin.FREEVIEW_PLAY -> "retruvio ▶"
+                    RetruvioBoxSkin.FREESAT -> "retruvio SAT"
+                },
                 color = Color.White,
-                fontSize = 10.sp,
+                fontSize = 8.sp,
                 fontWeight = FontWeight.ExtraBold
             )
             Spacer(modifier = Modifier.weight(1f))
             Text(
-                text = "WATCH  TV GUIDE  SEARCH",
-                color = SkyColors.TextSoft,
-                fontSize = 6.sp,
-                fontWeight = FontWeight.Bold
+                text = "${spec.watchTabLabel} · ${spec.guideTabLabel}",
+                color = spec.textSoft,
+                fontSize = 5.5.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1
+            )
+        }
+        if (spec.headerSpectrumColors != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .background(Brush.horizontalGradient(spec.headerSpectrumColors))
             )
         }
         Column(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 8.dp),
+                .padding(horizontal = 18.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             repeat(5) { idx ->
@@ -626,7 +830,8 @@ fun SkyDigitalLayoutPreview(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
-                        .background(if (isFirst) SkyColors.FocusYellow else SkyColors.MenuRowBlue)
+                        .clip(RoundedCornerShape(spec.cornerRadius.coerceAtMost(4.dp)))
+                        .background(if (isFirst) spec.focusBrush else spec.rowBrush)
                         .padding(horizontal = 6.dp),
                     contentAlignment = Alignment.CenterStart
                 ) {
@@ -638,8 +843,8 @@ fun SkyDigitalLayoutPreview(
                             3 -> "4  TRENDING SERIES"
                             else -> "5  COLLECTIONS"
                         },
-                        color = if (isFirst) SkyColors.FocusTextNavy else Color.White,
-                        fontSize = 6.sp,
+                        color = if (isFirst) spec.focusText else spec.textPrimary,
+                        fontSize = 5.5.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1
                     )
@@ -649,20 +854,22 @@ fun SkyDigitalLayoutPreview(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(10.dp)
-                .background(SkyColors.HeaderBlue)
+                .height(9.dp)
+                .background(spec.headerBottom)
         )
     }
 }
 
 /**
- * Classic 90s-00s Sky Digital loading box replacing Nuvio's red spinner everywhere.
+ * Classic set-top box loading bar replacing Nuvio's red spinner everywhere.
  */
 @Composable
 fun SkyLoadingBox(
     label: String = "PLEASE WAIT...",
     modifier: Modifier = Modifier
 ) {
+    val skin = LocalRetruvioSkin.current
+    val shape = RoundedCornerShape(skin.panelRadius)
     val infiniteTransition = rememberInfiniteTransition(label = "skyLoader")
     val sweep by infiniteTransition.animateFloat(
         initialValue = 0f,
@@ -680,15 +887,16 @@ fun SkyLoadingBox(
     Column(
         modifier = modifier
             .width(340.dp)
-            .background(SkyColors.PanelBlue)
-            .border(1.5.dp, Color.White)
+            .clip(shape)
+            .background(skin.panelFill)
+            .border(1.5.dp, skin.focusBorder, shape)
             .padding(horizontal = 22.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
             text = label.uppercase(),
-            color = SkyColors.TextWhite,
+            color = skin.textPrimary,
             fontSize = 14.sp,
             fontWeight = FontWeight.ExtraBold,
             letterSpacing = 0.9.sp
@@ -697,14 +905,21 @@ fun SkyLoadingBox(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(8.dp)
-                .background(SkyColors.HeaderBlueDark)
-                .border(1.dp, SkyColors.PanelBlueBorder)
+                .clip(RoundedCornerShape(skin.cornerRadius.coerceAtMost(4.dp)))
+                .background(skin.osdProgressTrack)
+                .border(1.dp, skin.panelBorder, RoundedCornerShape(skin.cornerRadius.coerceAtMost(4.dp)))
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxHeight()
                     .fillMaxWidth(0.22f + 0.78f * sweep)
-                    .background(SkyColors.FocusYellow)
+                    .background(
+                        if (skin.headerSpectrumColors != null) {
+                            Brush.horizontalGradient(skin.headerSpectrumColors)
+                        } else {
+                            Brush.horizontalGradient(listOf(skin.osdProgressFill, skin.accentHighlight))
+                        }
+                    )
             )
         }
     }

@@ -126,25 +126,28 @@ fun SkyLoadingBannerOverlay(
                 )
             }
 
-            // Bottom Sky Connecting Banner
+            // Bottom Set-Top Box Connecting Banner
+            val skin = LocalRetruvioSkin.current
+            val bannerShape = RoundedCornerShape(skin.panelRadius)
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .padding(horizontal = 36.dp, vertical = 24.dp)
-                    .border(2.dp, Color.White)
+                    .clip(bannerShape)
+                    .border(2.dp, skin.focusBorder, bannerShape)
             ) {
-                // Dark royal blue title bar
+                // Header bar
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(SkyColors.HeaderBlue)
+                        .background(skin.headerBrush)
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = (title?.takeIf { it.isNotBlank() } ?: "NUVIO SKY").uppercase(),
-                        color = SkyColors.TextWhite,
+                        text = (title?.takeIf { it.isNotBlank() } ?: "RETRUVIO").uppercase(),
+                        color = skin.textPrimary,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 0.8.sp,
@@ -153,27 +156,27 @@ fun SkyLoadingBannerOverlay(
                     )
                 }
 
-                // Sky blue body
+                // Body
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(SkyColors.OsdBannerBrush)
+                        .background(skin.osdBannerBrush)
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
                         text = message?.takeIf { it.isNotBlank() } ?: "Connecting...",
-                        color = SkyColors.TextWhite,
+                        color = skin.textPrimary,
                         fontSize = 13.5.sp,
                         fontWeight = FontWeight.Bold
                     )
 
-                    // Classic Sky horizontal progress bar
+                    // Horizontal progress bar
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(8.dp)
-                            .background(SkyColors.OsdProgressTrack)
+                            .background(skin.osdProgressTrack)
                             .border(1.dp, Color.White.copy(alpha = 0.8f))
                     ) {
                         val fillFraction = progress?.coerceIn(0.05f, 1f) ?: (0.2f + 0.65f * sweep)
@@ -181,7 +184,7 @@ fun SkyLoadingBannerOverlay(
                             modifier = Modifier
                                 .fillMaxHeight()
                                 .fillMaxWidth(fillFraction)
-                                .background(SkyColors.OsdProgressFill)
+                                .background(skin.osdProgressFill)
                         )
                     }
 
@@ -191,7 +194,7 @@ fun SkyLoadingBannerOverlay(
                     ) {
                         Text(
                             text = subtitle.orEmpty(),
-                            color = SkyColors.TextWhite,
+                            color = skin.textPrimary,
                             fontSize = 12.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
@@ -278,15 +281,18 @@ fun SkyPlayerOsdBanner(
                 }
             }
     ) {
+        val skin = LocalRetruvioSkin.current
+        val osdShape = RoundedCornerShape(skin.panelRadius)
         Row(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .padding(horizontal = 36.dp, vertical = 22.dp)
-                .border(2.dp, Color.White)
-                .background(SkyColors.OsdBarDark)
+                .clip(osdShape)
+                .border(2.dp, skin.focusBorder, osdShape)
+                .background(skin.osdBarDark)
         ) {
-            // Left white Play/Pause icon square (exact Sky+ Search & Scan banner!)
+            // Left Play/Pause icon square
             var playBtnFocused by remember { mutableStateOf(false) }
             Box(
                 modifier = Modifier
@@ -323,25 +329,24 @@ fun SkyPlayerOsdBanner(
                             false
                         }
                     }
-                    .background(if (playBtnFocused) SkyColors.FocusYellow else Color.White),
+                    .background(if (playBtnFocused) skin.focusBottom else Color.White),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = if (uiState.isPlaying) "▶" else "❚❚",
-                    color = SkyColors.HeaderBlue,
+                    color = if (playBtnFocused) skin.focusText else skin.headerBottom,
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Black
                 )
             }
 
-            // Right main Sky banner body + bottom 4-colour action bar
+            // Right main Search & Scan banner body + bottom 4-colour action bar
             Column(modifier = Modifier.weight(1f)) {
-                // Upper vibrant Sky blue Search & Scan bar
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(58.dp)
-                        .background(SkyColors.OsdBannerBrush)
+                        .background(skin.osdBannerBrush)
                         .padding(horizontal = 14.dp, vertical = 7.dp),
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -351,7 +356,7 @@ fun SkyPlayerOsdBanner(
                     ) {
                         Text(
                             text = bannerTitle,
-                            color = SkyColors.TextWhite,
+                            color = skin.textPrimary,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.ExtraBold,
                             maxLines = 1,
@@ -366,14 +371,14 @@ fun SkyPlayerOsdBanner(
                         }
                         Text(
                             text = timeLine,
-                            color = SkyColors.TextWhite,
+                            color = skin.textSoft,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.width(14.dp))
                         Text(
                             text = statusText,
-                            color = if (!uiState.isPlaying) SkyColors.FocusYellow else SkyColors.TextWhite,
+                            color = if (!uiState.isPlaying) skin.accentHighlight else skin.textPrimary,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Black,
                             letterSpacing = 0.8.sp
@@ -385,24 +390,24 @@ fun SkyPlayerOsdBanner(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(8.dp)
-                            .background(SkyColors.OsdProgressTrack)
+                            .background(skin.osdProgressTrack)
                             .border(1.dp, Color.White.copy(alpha = 0.85f))
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxHeight()
                                 .fillMaxWidth(if (timeline.isLive) 1f else progressFraction)
-                                .background(SkyColors.OsdProgressFill)
+                                .background(skin.osdProgressFill)
                         )
                     }
                 }
 
-                // Bottom royal-blue 4-colour action strip
+                // Bottom 4-colour action strip
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(32.dp)
-                        .background(SkyColors.OsdBarDark)
+                        .background(skin.osdBarDark)
                         .padding(horizontal = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(18.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -452,18 +457,19 @@ private fun SkyOsdColorActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val skin = LocalRetruvioSkin.current
     var focused by remember { mutableStateOf(false) }
 
     Surface(
         onClick = onClick,
-        shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(2.dp)),
+        shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(3.dp)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.Transparent,
-            focusedContainerColor = SkyColors.FocusYellow,
-            pressedContainerColor = SkyColors.FocusYellow,
-            contentColor = SkyColors.TextWhite,
-            focusedContentColor = SkyColors.FocusTextNavy,
-            pressedContentColor = SkyColors.FocusTextNavy
+            focusedContainerColor = skin.focusBottom,
+            pressedContainerColor = skin.focusBottom,
+            contentColor = skin.textPrimary,
+            focusedContentColor = skin.focusText,
+            pressedContentColor = skin.focusText
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.0f, pressedScale = 1.0f),
         modifier = modifier.onFocusChanged {
@@ -485,7 +491,7 @@ private fun SkyOsdColorActionButton(
             )
             Text(
                 text = label,
-                color = if (focused) SkyColors.FocusTextNavy else SkyColors.TextWhite,
+                color = if (focused) skin.focusText else skin.textPrimary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -554,14 +560,14 @@ fun SkySubtitleSelectionModal(
                 modifier = Modifier
                     .padding(end = 56.dp)
                     .width(470.dp)
-                    .background(SkyColors.OsdBannerMid)
-                    .border(2.dp, Color.White)
+                    .background(LocalRetruvioSkin.current.osdMid)
+                    .border(2.dp, LocalRetruvioSkin.current.focusBorder)
             ) {
                 // Header
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(SkyColors.HeaderBlue)
+                        .background(LocalRetruvioSkin.current.headerBottom)
                         .padding(horizontal = 14.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -656,7 +662,7 @@ fun SkySubtitleSelectionModal(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(SkyColors.HeaderBlue)
+                        .background(LocalRetruvioSkin.current.headerBottom)
                         .padding(horizontal = 14.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.End
@@ -723,13 +729,13 @@ fun SkyAudioSelectionModal(
                 modifier = Modifier
                     .padding(end = 56.dp)
                     .width(460.dp)
-                    .background(SkyColors.OsdBannerMid)
-                    .border(2.dp, Color.White)
+                    .background(LocalRetruvioSkin.current.osdMid)
+                    .border(2.dp, LocalRetruvioSkin.current.focusBorder)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(SkyColors.HeaderBlue)
+                        .background(LocalRetruvioSkin.current.headerBottom)
                         .padding(horizontal = 14.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -781,7 +787,7 @@ fun SkyAudioSelectionModal(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(SkyColors.HeaderBlue)
+                        .background(LocalRetruvioSkin.current.headerBottom)
                         .padding(horizontal = 14.dp, vertical = 7.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
@@ -840,13 +846,13 @@ fun SkyStreamSourcesModal(
                 modifier = Modifier
                     .padding(end = 44.dp)
                     .width(560.dp)
-                    .background(SkyColors.OsdBannerMid)
-                    .border(2.dp, Color.White)
+                    .background(LocalRetruvioSkin.current.osdMid)
+                    .border(2.dp, LocalRetruvioSkin.current.focusBorder)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(SkyColors.HeaderBlue)
+                        .background(LocalRetruvioSkin.current.headerBottom)
                         .padding(horizontal = 14.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -894,7 +900,7 @@ fun SkyStreamSourcesModal(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(SkyColors.HeaderBlue)
+                        .background(LocalRetruvioSkin.current.headerBottom)
                         .padding(horizontal = 14.dp, vertical = 7.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
@@ -956,13 +962,13 @@ fun SkyEpisodesModal(
                 modifier = Modifier
                     .padding(end = 44.dp)
                     .width(520.dp)
-                    .background(SkyColors.OsdBannerMid)
-                    .border(2.dp, Color.White)
+                    .background(LocalRetruvioSkin.current.osdMid)
+                    .border(2.dp, LocalRetruvioSkin.current.focusBorder)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(SkyColors.HeaderBlue)
+                        .background(LocalRetruvioSkin.current.headerBottom)
                         .padding(horizontal = 14.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -1023,7 +1029,7 @@ fun SkyEpisodesModal(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(SkyColors.HeaderBlue)
+                        .background(LocalRetruvioSkin.current.headerBottom)
                         .padding(horizontal = 14.dp, vertical = 7.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
