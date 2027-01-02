@@ -308,53 +308,110 @@ private fun SkyHomeNumberedMenu(
     ) {
         SkyTopHeaderBar(activeTab = SkyTab.WATCH)
 
+        val retroAdsEnabled = LocalRetruvioRetroAdsEnabled.current
         Box(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
             contentAlignment = Alignment.Center
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth(0.56f)
-                    .padding(vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
+            if (retroAdsEnabled) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 2.dp),
-                    horizontalArrangement = Arrangement.End
+                        .padding(horizontal = 44.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(26.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "${safePage + 1} of $totalPages",
-                        color = LocalRetruvioSkin.current.pageCounterColor,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                    Column(
+                        modifier = Modifier.weight(0.58f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 2.dp),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            Text(
+                                text = "${safePage + 1} of $totalPages",
+                                color = LocalRetruvioSkin.current.pageCounterColor,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+
+                        pageItems.forEachIndexed { idx, entry ->
+                            SkyMenuRow(
+                                leadingLabel = "${idx + 1}",
+                                title = entry.label,
+                                onClick = { onSelectEntry(entry) },
+                                onFocused = { onFocusIndexChange(idx) },
+                                focusRequester = rowFocusRequesters.getOrNull(idx),
+                                rowHeight = 35.dp
+                            )
+                        }
+
+                        if (hasMorePages) {
+                            val moreLabel = if (safePage + 1 < totalPages) "MORE..." else "BACK TO PAGE 1..."
+                            SkyMenuRow(
+                                leadingLabel = "0",
+                                title = moreLabel,
+                                onClick = { onPageChange((safePage + 1) % totalPages) },
+                                onFocused = { onFocusIndexChange(pageItems.size) },
+                                focusRequester = rowFocusRequesters.lastOrNull(),
+                                rowHeight = 35.dp
+                            )
+                        }
+                    }
+
+                    SkyRetroAdMonitorCard(
+                        modifier = Modifier.weight(0.42f)
                     )
                 }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth(0.56f)
+                        .padding(vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 2.dp),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        Text(
+                            text = "${safePage + 1} of $totalPages",
+                            color = LocalRetruvioSkin.current.pageCounterColor,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
 
-                pageItems.forEachIndexed { idx, entry ->
-                    SkyMenuRow(
-                        leadingLabel = "${idx + 1}",
-                        title = entry.label,
-                        onClick = { onSelectEntry(entry) },
-                        onFocused = { onFocusIndexChange(idx) },
-                        focusRequester = rowFocusRequesters.getOrNull(idx),
-                        rowHeight = 35.dp
-                    )
-                }
+                    pageItems.forEachIndexed { idx, entry ->
+                        SkyMenuRow(
+                            leadingLabel = "${idx + 1}",
+                            title = entry.label,
+                            onClick = { onSelectEntry(entry) },
+                            onFocused = { onFocusIndexChange(idx) },
+                            focusRequester = rowFocusRequesters.getOrNull(idx),
+                            rowHeight = 35.dp
+                        )
+                    }
 
-                if (hasMorePages) {
-                    val moreLabel = if (safePage + 1 < totalPages) "MORE..." else "BACK TO PAGE 1..."
-                    SkyMenuRow(
-                        leadingLabel = "0",
-                        title = moreLabel,
-                        onClick = { onPageChange((safePage + 1) % totalPages) },
-                        onFocused = { onFocusIndexChange(pageItems.size) },
-                        focusRequester = rowFocusRequesters.lastOrNull(),
-                        rowHeight = 35.dp
-                    )
+                    if (hasMorePages) {
+                        val moreLabel = if (safePage + 1 < totalPages) "MORE..." else "BACK TO PAGE 1..."
+                        SkyMenuRow(
+                            leadingLabel = "0",
+                            title = moreLabel,
+                            onClick = { onPageChange((safePage + 1) % totalPages) },
+                            onFocused = { onFocusIndexChange(pageItems.size) },
+                            focusRequester = rowFocusRequesters.lastOrNull(),
+                            rowHeight = 35.dp
+                        )
+                    }
                 }
             }
         }

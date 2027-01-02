@@ -105,5 +105,5 @@ jobs:
             gh release create "$TAG" "$OUT_DIR"/*.apk \
               --target sky-digital \
               --title "Retruvio $TAG" \
-              --notes "Retruvio $TAG — Full rebrand with custom Retruvio logo & Android TV banner, plus 6 live-switchable UK Set-Top Box Skins (Sky Digital 90s-00s, Sky+ HD 2000s-2010s, Sky Glass 2020s, Virgin Media TiVo/V6, Freeview Play, and Freesat), built-in OTA auto-updater, Samsung Solar Remote focus support, and toggleable ambient EPG music."
+              --notes "Retruvio $TAG — Added rotating 90s-00s Retro UK TV Adverts & Teletext promos inside the TV Guide menu, plus menu-only SCART analog signal artifacts (CRT scanlines, 50Hz mains hum bar & random loose-SCART interference bursts — never during video playback!), both toggleable in Settings > Layout alongside all 6 live-switchable UK Set-Top Box Skins."
           fi

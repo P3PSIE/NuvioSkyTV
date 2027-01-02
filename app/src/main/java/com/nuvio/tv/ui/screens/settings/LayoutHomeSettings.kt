@@ -109,6 +109,22 @@ internal fun LayoutHomeLayoutSection(
                 onEvent(LayoutSettingsEvent.SetSkyEpgMusicEnabled(!uiState.skyEpgMusicEnabled))
             }
         )
+        SettingsToggleRow(
+            title = stringResource(R.string.layout_sky_retro_ads),
+            subtitle = stringResource(R.string.layout_sky_retro_ads_sub),
+            checked = uiState.skyRetroAdsEnabled,
+            onToggle = {
+                onEvent(LayoutSettingsEvent.SetSkyRetroAdsEnabled(!uiState.skyRetroAdsEnabled))
+            }
+        )
+        SettingsToggleRow(
+            title = stringResource(R.string.layout_sky_scart_artifacts),
+            subtitle = stringResource(R.string.layout_sky_scart_artifacts_sub),
+            checked = uiState.skyScartArtifactsEnabled,
+            onToggle = {
+                onEvent(LayoutSettingsEvent.SetSkyScartArtifactsEnabled(!uiState.skyScartArtifactsEnabled))
+            }
+        )
     }
 
     if (uiState.selectedLayout == HomeLayout.MODERN) {
@@ -219,6 +235,22 @@ internal fun LayoutHomeContentSection(
             checked = uiState.skyEpgMusicEnabled,
             onToggle = {
                 onEvent(LayoutSettingsEvent.SetSkyEpgMusicEnabled(!uiState.skyEpgMusicEnabled))
+            }
+        )
+        SettingsToggleRow(
+            title = stringResource(R.string.layout_sky_retro_ads),
+            subtitle = stringResource(R.string.layout_sky_retro_ads_sub),
+            checked = uiState.skyRetroAdsEnabled,
+            onToggle = {
+                onEvent(LayoutSettingsEvent.SetSkyRetroAdsEnabled(!uiState.skyRetroAdsEnabled))
+            }
+        )
+        SettingsToggleRow(
+            title = stringResource(R.string.layout_sky_scart_artifacts),
+            subtitle = stringResource(R.string.layout_sky_scart_artifacts_sub),
+            checked = uiState.skyScartArtifactsEnabled,
+            onToggle = {
+                onEvent(LayoutSettingsEvent.SetSkyScartArtifactsEnabled(!uiState.skyScartArtifactsEnabled))
             }
         )
     }

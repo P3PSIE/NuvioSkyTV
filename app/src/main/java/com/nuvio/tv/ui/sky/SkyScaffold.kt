@@ -52,6 +52,7 @@ fun SkyDigitalRootScaffold(
     startDestination: String,
     currentRoute: String?,
     skyEpgMusicEnabled: Boolean,
+    scartArtifactsEnabled: Boolean = true,
     isTrailerPlaying: Boolean,
     onNavigate: (String) -> Unit,
     onExitApp: () -> Unit
@@ -77,8 +78,10 @@ fun SkyDigitalRootScaffold(
         }
     }
 
-    val isPlaybackRoute = currentRoute?.startsWith("player/") == true ||
+    val isVideoPlayerRoute = currentRoute?.startsWith("player/") == true
+    val isPlaybackRoute = isVideoPlayerRoute ||
         currentRoute?.startsWith("stream/") == true
+    val showMenuScartOverlay = scartArtifactsEnabled && !isVideoPlayerRoute && !isTrailerPlaying
 
     LaunchedEffect(skyEpgMusicEnabled, isAppResumed, isPlaybackRoute, isTrailerPlaying) {
         SkyEpgMusicPlayer.setPlaying(
@@ -146,37 +149,43 @@ fun SkyDigitalRootScaffold(
         LocalSkyNavigation provides skyNav,
         LocalRootContentInset provides 0.dp
     ) {
-        if (showExternalSkyChrome) {
-            SkyGradientBackground {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    if (skySubScreenTitle != null) {
-                        SkyTopHeaderBar(sectionTitle = skySubScreenTitle, showClock = true)
-                    } else {
-                        SkyTopHeaderBar(activeTab = activeExternalTab)
+        Box(modifier = Modifier.fillMaxSize()) {
+            if (showExternalSkyChrome) {
+                SkyGradientBackground {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        if (skySubScreenTitle != null) {
+                            SkyTopHeaderBar(sectionTitle = skySubScreenTitle, showClock = true)
+                        } else {
+                            SkyTopHeaderBar(activeTab = activeExternalTab)
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                        ) {
+                            NuvioNavHost(
+                                navController = navController,
+                                startDestination = startDestination,
+                                hideBuiltInHeaders = true,
+                                discoverIsRoot = false
+                            )
+                        }
+                        SkyFooterBar(leftLabel = "TV Guide")
                     }
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                    ) {
-                        NuvioNavHost(
-                            navController = navController,
-                            startDestination = startDestination,
-                            hideBuiltInHeaders = true,
-                            discoverIsRoot = false
-                        )
-                    }
-                    SkyFooterBar(leftLabel = "TV Guide")
+                }
+            } else {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    NuvioNavHost(
+                        navController = navController,
+                        startDestination = startDestination,
+                        hideBuiltInHeaders = true,
+                        discoverIsRoot = false
+                    )
                 }
             }
-        } else {
-            Box(modifier = Modifier.fillMaxSize()) {
-                NuvioNavHost(
-                    navController = navController,
-                    startDestination = startDestination,
-                    hideBuiltInHeaders = true,
-                    discoverIsRoot = false
-                )
+
+            if (showMenuScartOverlay) {
+                SkyScartAnalogOverlay(modifier = Modifier.fillMaxSize())
             }
         }
     }

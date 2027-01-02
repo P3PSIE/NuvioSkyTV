@@ -1108,6 +1108,10 @@
     <string name="layout_sky_digital_desc">Authentic UK Set-Top Box UI — Sky Digital, Sky+ HD, Sky Glass, Virgin Media, Freeview &amp; Freesat</string>
     <string name="layout_sky_epg_music">Retro EPG Background Music</string>
     <string name="layout_sky_epg_music_sub">Play nostalgic late-90s ambient Sky TV Guide lounge music while browsing menus.</string>
+    <string name="layout_sky_retro_ads">90s–00s Retro TV Adverts</string>
+    <string name="layout_sky_retro_ads_sub">Show rotating era-authentic UK TV promo &amp; Teletext advert banners inside the TV Guide menu.</string>
+    <string name="layout_sky_scart_artifacts">SCART Analog Signal Artifacts</string>
+    <string name="layout_sky_scart_artifacts_sub">Subtle CRT scanlines, 50Hz mains hum bar &amp; random loose-SCART glitches on menus only (never during video playback).</string>
     <string name="layout_box_skin_title">TV Box Skin</string>
     <string name="layout_box_skin_sub">Switch live between Sky Digital 90s, Sky+ HD 2010s, Sky Glass, Virgin Media, Freeview Play &amp; Freesat.</string>
     <string name="layout_classic">Classic View</string>

@@ -682,6 +682,12 @@ open class MainActivity : ComponentActivity() {
             val skyEpgMusicEnabled by key(activeProfileId, startupSession) {
                 layoutPreferenceDataStore.skyEpgMusicEnabled.collectAsState(initial = true)
             }
+            val skyRetroAdsEnabled by key(activeProfileId, startupSession) {
+                layoutPreferenceDataStore.skyRetroAdsEnabled.collectAsState(initial = true)
+            }
+            val skyScartArtifactsEnabled by key(activeProfileId, startupSession) {
+                layoutPreferenceDataStore.skyScartArtifactsEnabled.collectAsState(initial = true)
+            }
             val selectedBoxSkin by key(activeProfileId, startupSession) {
                 layoutPreferenceDataStore.selectedBoxSkin.collectAsState(
                     initial = com.nuvio.tv.ui.sky.RetruvioBoxSkin.SKY_DIGITAL_90S
@@ -821,6 +827,8 @@ open class MainActivity : ComponentActivity() {
                     LocalStartupSplashEnabled provides startupSplashEnabled,
                     com.nuvio.tv.ui.sky.LocalSkyDigitalMode provides isSkyDigitalMode,
                     com.nuvio.tv.ui.sky.LocalSkyEpgMusicEnabled provides skyEpgMusicEnabled,
+                    com.nuvio.tv.ui.sky.LocalRetruvioRetroAdsEnabled provides skyRetroAdsEnabled,
+                    com.nuvio.tv.ui.sky.LocalRetruvioScartEnabled provides skyScartArtifactsEnabled,
                     com.nuvio.tv.ui.sky.LocalRetruvioSkin provides retruvioSkinSpec
                 ) {
                 val transparentPlayerBackdrop = PlayerWindowBackdrop.isTransparentRequested
@@ -1351,6 +1359,7 @@ open class MainActivity : ComponentActivity() {
                                         startDestination = startDestination,
                                         currentRoute = currentRoute,
                                         skyEpgMusicEnabled = skyEpgMusicEnabled,
+                                        scartArtifactsEnabled = skyScartArtifactsEnabled,
                                         isTrailerPlaying = isTrailerPlayingForSky,
                                         onNavigate = { optimisticRoute = it },
                                         onExitApp = handleExitApp

@@ -48,6 +48,8 @@ data class LayoutSettingsUiState(
     val selectedLayout: HomeLayout = HomeLayout.SKY_DIGITAL,
     val selectedBoxSkin: com.nuvio.tv.ui.sky.RetruvioBoxSkin = com.nuvio.tv.ui.sky.RetruvioBoxSkin.SKY_DIGITAL_90S,
     val skyEpgMusicEnabled: Boolean = true,
+    val skyRetroAdsEnabled: Boolean = true,
+    val skyScartArtifactsEnabled: Boolean = true,
     val hasChosen: Boolean = false,
     val availableCatalogs: List<CatalogInfo> = emptyList(),
     val heroCatalogKeys: List<String> = emptyList(),
@@ -121,6 +123,8 @@ sealed class LayoutSettingsEvent {
     data class SelectLayout(val layout: HomeLayout) : LayoutSettingsEvent()
     data class SelectBoxSkin(val skin: com.nuvio.tv.ui.sky.RetruvioBoxSkin) : LayoutSettingsEvent()
     data class SetSkyEpgMusicEnabled(val enabled: Boolean) : LayoutSettingsEvent()
+    data class SetSkyRetroAdsEnabled(val enabled: Boolean) : LayoutSettingsEvent()
+    data class SetSkyScartArtifactsEnabled(val enabled: Boolean) : LayoutSettingsEvent()
     data class ToggleHeroCatalog(val catalogKey: String) : LayoutSettingsEvent()
     data class SetSidebarCollapsed(val collapsed: Boolean) : LayoutSettingsEvent()
     data class SetModernSidebarEnabled(val enabled: Boolean) : LayoutSettingsEvent()
@@ -236,6 +240,16 @@ class LayoutSettingsViewModel @Inject constructor(
         viewModelScope.launch {
             layoutPreferenceDataStore.skyEpgMusicEnabled.distinctUntilChanged().collectLatest { enabled ->
                 updateUiStateIfChanged { it.copy(skyEpgMusicEnabled = enabled) }
+            }
+        }
+        viewModelScope.launch {
+            layoutPreferenceDataStore.skyRetroAdsEnabled.distinctUntilChanged().collectLatest { enabled ->
+                updateUiStateIfChanged { it.copy(skyRetroAdsEnabled = enabled) }
+            }
+        }
+        viewModelScope.launch {
+            layoutPreferenceDataStore.skyScartArtifactsEnabled.distinctUntilChanged().collectLatest { enabled ->
+                updateUiStateIfChanged { it.copy(skyScartArtifactsEnabled = enabled) }
             }
         }
         viewModelScope.launch {
@@ -605,6 +619,12 @@ class LayoutSettingsViewModel @Inject constructor(
             is LayoutSettingsEvent.SetCustomPosterScreenEnabled -> setCustomPosterScreenEnabled(event.screen, event.enabled)
             is LayoutSettingsEvent.SetSkyEpgMusicEnabled -> {
                 viewModelScope.launch { layoutPreferenceDataStore.setSkyEpgMusicEnabled(event.enabled) }
+            }
+            is LayoutSettingsEvent.SetSkyRetroAdsEnabled -> {
+                viewModelScope.launch { layoutPreferenceDataStore.setSkyRetroAdsEnabled(event.enabled) }
+            }
+            is LayoutSettingsEvent.SetSkyScartArtifactsEnabled -> {
+                viewModelScope.launch { layoutPreferenceDataStore.setSkyScartArtifactsEnabled(event.enabled) }
             }
             is LayoutSettingsEvent.SelectBoxSkin -> {
                 viewModelScope.launch { layoutPreferenceDataStore.setBoxSkin(event.skin) }

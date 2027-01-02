@@ -75,6 +75,8 @@ class LayoutPreferenceDataStore @Inject constructor(
     private val layoutKey = stringPreferencesKey("selected_layout")
     private val boxSkinKey = stringPreferencesKey("selected_box_skin")
     private val skyEpgMusicEnabledKey = booleanPreferencesKey("sky_epg_music_enabled")
+    private val skyRetroAdsEnabledKey = booleanPreferencesKey("sky_retro_ads_enabled")
+    private val skyScartArtifactsEnabledKey = booleanPreferencesKey("sky_scart_artifacts_enabled")
     private val hasChosenKey = booleanPreferencesKey("has_chosen_layout")
     private val heroCatalogKey = stringPreferencesKey("hero_catalog_key")
     private val heroCatalogKeysKey = stringPreferencesKey("hero_catalog_keys")
@@ -188,6 +190,14 @@ class LayoutPreferenceDataStore @Inject constructor(
 
     val skyEpgMusicEnabled: Flow<Boolean> = profileFlow { prefs ->
         prefs[skyEpgMusicEnabledKey] ?: true
+    }
+
+    val skyRetroAdsEnabled: Flow<Boolean> = profileFlow { prefs ->
+        prefs[skyRetroAdsEnabledKey] ?: true
+    }
+
+    val skyScartArtifactsEnabled: Flow<Boolean> = profileFlow { prefs ->
+        prefs[skyScartArtifactsEnabledKey] ?: true
     }
 
     val selectedBoxSkin: Flow<com.nuvio.tv.ui.sky.RetruvioBoxSkin> = profileFlow { prefs ->
@@ -598,6 +608,18 @@ class LayoutPreferenceDataStore @Inject constructor(
     suspend fun setSkyEpgMusicEnabled(enabled: Boolean) {
         store().edit { prefs ->
             prefs[skyEpgMusicEnabledKey] = enabled
+        }
+    }
+
+    suspend fun setSkyRetroAdsEnabled(enabled: Boolean) {
+        store().edit { prefs ->
+            prefs[skyRetroAdsEnabledKey] = enabled
+        }
+    }
+
+    suspend fun setSkyScartArtifactsEnabled(enabled: Boolean) {
+        store().edit { prefs ->
+            prefs[skyScartArtifactsEnabledKey] = enabled
         }
     }
 
