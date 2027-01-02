@@ -54,7 +54,7 @@ import com.nuvio.tv.ui.screens.home.HomeUiState
 import com.nuvio.tv.ui.screens.home.HomeViewModel
 import java.util.Locale
 
-private sealed class SkyMenuEntry(val key: String, val label: String) {
+internal sealed class SkyMenuEntry(val key: String, val label: String) {
     data object ContinueWatching : SkyMenuEntry("cw", "CONTINUE WATCHING")
     data object Library : SkyMenuEntry("library", "LIBRARY")
     data class CatalogEntry(
@@ -171,22 +171,53 @@ fun SkyHomeScreen(
         }
     ) {
         if (activeEntry == null) {
-            SkyHomeNumberedMenu(
-                entries = menuEntries,
-                currentPage = currentPage,
-                lastFocusIndex = lastMenuFocusIndex,
-                onPageChange = { newPage ->
-                    currentPage = newPage
-                    lastMenuFocusIndex = 0
-                },
-                onFocusIndexChange = { lastMenuFocusIndex = it },
-                onSelectEntry = { entry ->
-                    when (entry) {
-                        is SkyMenuEntry.Library -> navCallbacks.onOpenLibrary()
-                        else -> activeSectionKey = entry.key
-                    }
+            val onPickEntry: (SkyMenuEntry) -> Unit = { entry ->
+                when (entry) {
+                    is SkyMenuEntry.Library -> navCallbacks.onOpenLibrary()
+                    else -> activeSectionKey = entry.key
                 }
-            )
+            }
+            when (LocalRetruvioSkin.current.skin) {
+                RetruvioBoxSkin.SKY_DIGITAL_90S -> SkyHomeNumberedMenu(
+                    entries = menuEntries,
+                    currentPage = currentPage,
+                    lastFocusIndex = lastMenuFocusIndex,
+                    onPageChange = { newPage ->
+                        currentPage = newPage
+                        lastMenuFocusIndex = 0
+                    },
+                    onFocusIndexChange = { lastMenuFocusIndex = it },
+                    onSelectEntry = onPickEntry
+                )
+                RetruvioBoxSkin.SKY_PLUS_HD_2010S -> SkyPlusHdDarwinHome(
+                    entries = menuEntries,
+                    continueWatchingItems = uiState.continueWatchingItems,
+                    onSelectEntry = onPickEntry
+                )
+                RetruvioBoxSkin.SKY_GLASS -> SkyGlassHome(
+                    entries = menuEntries,
+                    continueWatchingItems = uiState.continueWatchingItems,
+                    onSelectEntry = onPickEntry,
+                    onNavigateToDetail = onNavigateToDetail
+                )
+                RetruvioBoxSkin.VIRGIN_MEDIA -> VirginTivoHome(
+                    entries = menuEntries,
+                    continueWatchingItems = uiState.continueWatchingItems,
+                    onSelectEntry = onPickEntry,
+                    onNavigateToDetail = onNavigateToDetail
+                )
+                RetruvioBoxSkin.FREEVIEW_PLAY -> FreeviewPlayHome(
+                    entries = menuEntries,
+                    continueWatchingItems = uiState.continueWatchingItems,
+                    onSelectEntry = onPickEntry
+                )
+                RetruvioBoxSkin.FREESAT -> FreesatSatelliteHome(
+                    entries = menuEntries,
+                    continueWatchingItems = uiState.continueWatchingItems,
+                    onSelectEntry = onPickEntry,
+                    onNavigateToDetail = onNavigateToDetail
+                )
+            }
         } else {
             when (activeEntry) {
                 is SkyMenuEntry.ContinueWatching -> SkyContinueWatchingGuide(

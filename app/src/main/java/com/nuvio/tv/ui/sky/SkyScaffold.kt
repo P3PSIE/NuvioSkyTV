@@ -1,6 +1,10 @@
 package com.nuvio.tv.ui.sky
 
+import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -145,11 +149,31 @@ fun SkyDigitalRootScaffold(
         navigateRoot(Screen.Home.route)
     }
 
+    val activeBoxSkin = LocalRetruvioSkin.current.skin
     CompositionLocalProvider(
         LocalSkyNavigation provides skyNav,
         LocalRootContentInset provides 0.dp
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .onPreviewKeyEvent { keyEvent ->
+                    if (!isVideoPlayerRoute && keyEvent.type == KeyEventType.KeyDown) {
+                        when (keyEvent.nativeKeyEvent.keyCode) {
+                            KeyEvent.KEYCODE_DPAD_UP,
+                            KeyEvent.KEYCODE_DPAD_DOWN,
+                            KeyEvent.KEYCODE_DPAD_LEFT,
+                            KeyEvent.KEYCODE_DPAD_RIGHT -> SkyBoxSfxPlayer.playMoveIfVirgin(activeBoxSkin)
+                            KeyEvent.KEYCODE_DPAD_CENTER,
+                            KeyEvent.KEYCODE_ENTER,
+                            KeyEvent.KEYCODE_NUMPAD_ENTER -> SkyBoxSfxPlayer.playSelectIfVirgin(activeBoxSkin)
+                            KeyEvent.KEYCODE_BACK,
+                            KeyEvent.KEYCODE_ESCAPE -> SkyBoxSfxPlayer.playBackIfVirgin(activeBoxSkin)
+                        }
+                    }
+                    false
+                }
+        ) {
             if (showExternalSkyChrome) {
                 SkyGradientBackground {
                     Column(modifier = Modifier.fillMaxSize()) {
